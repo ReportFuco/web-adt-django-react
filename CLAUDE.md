@@ -107,6 +107,10 @@ Each Django app follows the same DRF pattern: `models.py` → `serializers.py` �
 - **Sanitization**: HTML from TinyMCE-authored content (noticias/entrevistas) is passed through `src/utils/htmlSanitizer.js` (DOMPurify) before rendering — keep using this wrapper for any new backend-authored HTML rather than injecting raw HTML directly.
 - **SEO**: `frontend/scripts/generate-sitemap.mjs` runs as a pre-build step (see `npm run build`) to generate a sitemap; `src/components/common/Seo.jsx` handles per-page meta tags.
 
+## MCP para administradores
+
+La app redaccion expone herramientas de noticias en https://api.adictosaltechno.com/mcp (proceso aparte, adt-mcp.service). Lee docs/MCP-ADMINISTRADORES.md. Todo despliegue de backend debe reiniciar gunicorn **y** adt-mcp.
+
 ## Working across environments
 
 Production runs on a server reachable via the `adt` SSH alias at `/home/django/web-electro`. **`main` is the prod branch** — there is no separate deploy branch; whatever is on `origin/main` is (or is about to be) what's live. The `dev` and `prod` branches on GitHub are stale/abandoned (both are strict ancestors of `main`, 35 and 52 commits behind respectively as of 2026-07-19) — don't treat them as sources of truth for anything; ignore them or ask before pushing to them. When comparing local state against production, diff against `origin/main`.

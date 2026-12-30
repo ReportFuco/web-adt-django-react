@@ -166,7 +166,7 @@ integrar cambios amplios.
 
 Actualizar esta sección al cerrar bloques:
 
-- [ ] P0 galería/media.
+- [x] P0 galería/media (2026-12-30: MEDIA_PUBLIC_BASE_URL apunta a api.adictosaltechno.com; 27/27 fotos responden image/webp).
 - [x] P0 dependencias y Django.
 - [x] P0 throttling/passwords/contacto.
 - [x] P0 decisión de store (retirada del repositorio; tablas históricas fuera de uso).
