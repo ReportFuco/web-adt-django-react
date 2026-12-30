@@ -68,7 +68,7 @@ class NoticiaSerializer(serializers.ModelSerializer):
     )
     autor_username = serializers.CharField(source='autor.username', read_only=True)
     tags = TagSerializer(many=True, read_only=True)
-    fotos = FotoNoticiaSerializer(many=True, read_only=True)
+    fotos = serializers.SerializerMethodField()
     tag_ids = serializers.PrimaryKeyRelatedField(
         queryset=Tag.objects.all(), many=True, write_only=True, required=False, source='tags'
     )
@@ -79,6 +79,11 @@ class NoticiaSerializer(serializers.ModelSerializer):
         extra_kwargs = {
             'contenido': {'allow_blank': True}
         }
+
+    def get_fotos(self, obj):
+        # Las fotos insertadas en el texto no se repiten en la galería final.
+        fotos = [foto for foto in obj.fotos.all() if foto.mostrar_en_galeria]
+        return FotoNoticiaSerializer(fotos, many=True, context=self.context).data
 
 
 class EventoSerializer(serializers.ModelSerializer):
@@ -115,6 +120,7 @@ class EntrevistaSerializer(serializers.ModelSerializer):
 
 class ComentarioSerializer(serializers.ModelSerializer):
     autor_username = serializers.CharField(source='autor.username', read_only=True)
+    noticia = serializers.PrimaryKeyRelatedField(queryset=Noticia.objects.publicadas())
 
     class Meta:
         model = Comentario

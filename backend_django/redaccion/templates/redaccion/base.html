@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{% block titulo %}Adictos al Techno{% endblock %}</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0a0a0a; color: #ededed; font: 17px/1.6 system-ui, sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 1.7rem; line-height: 1.2; overflow-wrap: anywhere; }
+a { color: #fff; }
+button, .boton { min-height: 48px; padding: 12px 20px; border: 1px solid #ededed; border-radius: 4px; background: #ededed; color: #0a0a0a; font: inherit; font-weight: 600; cursor: pointer; }
+button.secundario { background: transparent; color: #ededed; border-color: #777; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid #8ab4ff; outline-offset: 2px; }
+.suave { color: #b5b5b5; }
+{% block estilos %}{% endblock %}
+</style>
+</head>
+<body><main>{% block cuerpo %}{% endblock %}</main>{% block guion %}{% endblock %}</body>
+</html>

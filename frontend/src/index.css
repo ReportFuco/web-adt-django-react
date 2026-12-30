@@ -342,6 +342,25 @@ td {
   color: inherit !important;
 }
 
+/* Fotos insertadas entre párrafos (marca [foto:ID] de la app redaccion). */
+.rich-content figure.foto-noticia {
+  margin: 2rem 0;
+}
+
+.rich-content figure.foto-noticia img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.rich-content figure.foto-noticia figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--adt-text-muted, inherit);
+}
+
 iframe {
   display: block !important;
   margin: 1.5rem auto !important;

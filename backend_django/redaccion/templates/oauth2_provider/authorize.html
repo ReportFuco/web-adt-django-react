@@ -1,0 +1,21 @@
+{% extends "redaccion/base.html" %}
+{% block titulo %}Conectar Claude{% endblock %}
+{% block estilos %}form { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }{% endblock %}
+{% block cuerpo %}
+{% if not error %}
+<h1>Conectar «{{ application.name|default:"Aplicación" }}»</h1>
+<p>Entraste como <strong>{{ request.user.username }}</strong>. Esta aplicación podrá:</p>
+<ul>{% for scope in scopes_descriptions %}<li>{{ scope }}</li>{% endfor %}</ul>
+<p class="suave">Todo quedará registrado a tu nombre. Acepta solo si tú iniciaste esta conexión desde Claude.</p>
+<form method="post">
+{% csrf_token %}
+{% for field in form %}{% if field.is_hidden %}{{ field }}{% endif %}{% endfor %}
+{{ form.non_field_errors }}
+<button type="submit" name="allow" value="Authorize">Conectar</button>
+<button type="submit" class="secundario">Cancelar</button>
+</form>
+{% else %}
+<h1>No se pudo conectar</h1>
+<p>{{ error.description|default:error.error }}</p>
+{% endif %}
+{% endblock %}

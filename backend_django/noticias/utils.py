@@ -1,6 +1,6 @@
 from django.conf import settings
 import requests
-from PIL import Image
+from PIL import Image, ImageOps
 from io import BytesIO
 from django.core.files.base import ContentFile
 from pathlib import Path
@@ -56,7 +56,8 @@ def optimizar_imagen(imagen_field, max_size=(1200, 1200), calidad=80, formato='W
         return None
 
     try:
-        img = img.convert('RGB')
+        # Las fotos de celular guardan el giro aparte; sin esto quedan acostadas.
+        img = ImageOps.exif_transpose(img).convert('RGB')
         img.thumbnail(max_size, Image.Resampling.LANCZOS)
         
         temp = BytesIO()

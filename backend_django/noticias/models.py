@@ -1,5 +1,6 @@
 from django.contrib.auth.models import User
 from django.db import models
+from django.db.models.functions import Now
 from django.utils import timezone
 from .mixins import ImagenOptimizadaMixin
 
@@ -10,7 +11,21 @@ class Tag(models.Model):
     def __str__(self):
         return self.nombre
 
+class NoticiaQuerySet(models.QuerySet):
+    def publicadas(self):
+        return self.filter(estado=Noticia.PUBLICADA)
+
+
 class Noticia(ImagenOptimizadaMixin, models.Model):
+    BORRADOR = 'borrador'
+    PUBLICADA = 'publicada'
+    DESPUBLICADA = 'despublicada'
+    ESTADO_CHOICES = [
+        (BORRADOR, 'Borrador'),
+        (PUBLICADA, 'Publicada'),
+        (DESPUBLICADA, 'Despublicada'),
+    ]
+
     titulo = models.CharField(max_length=255)
     contenido = models.TextField()
     imagen = models.ImageField(upload_to='noticias/', blank=True, null=True)
@@ -23,6 +38,13 @@ class Noticia(ImagenOptimizadaMixin, models.Model):
     vistas = models.IntegerField(default=0)
     likes = models.PositiveIntegerField(default=0)
     comentarios_habilitados = models.BooleanField(default=True)
+    estado = models.CharField(
+        max_length=12, choices=ESTADO_CHOICES, default=PUBLICADA, db_default=PUBLICADA, db_index=True,
+        help_text='Solo las publicadas se ven en la página.',
+    )
+    actualizada_en = models.DateTimeField(auto_now=True, db_default=Now())
+
+    objects = NoticiaQuerySet.as_manager()
 
     def __str__(self):
         return self.titulo
@@ -143,6 +165,10 @@ class FotoNoticia(ImagenOptimizadaMixin, models.Model):
     orden = models.PositiveIntegerField(default=0)
     destacada = models.BooleanField(default=False)
     creada_en = models.DateTimeField(auto_now_add=True)
+    en_contenido = models.BooleanField(default=False, db_default=False, editable=False)
+    mostrar_en_galeria = models.BooleanField(
+        default=True, db_default=True, help_text='Mostrar en la galería al final de la noticia.',
+    )
 
     class Meta:
         ordering = ['orden', 'id']

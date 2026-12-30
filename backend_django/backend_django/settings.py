@@ -49,6 +49,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'noticias',
     'users',
+    'redaccion',
+    'oauth2_provider',
     'rest_framework',
     'corsheaders',
     'rest_framework_simplejwt',
@@ -269,3 +271,35 @@ DEFAULT_FROM_EMAIL = 'noreply@adictosaltechno.com'
 
 
 FRONTEND_URL = config('FRONTEND_URL', default='https://adictosaltechno.com')
+
+# Servidor MCP para administradores (app `redaccion`)
+API_PUBLIC_URL = config('API_PUBLIC_URL', default='https://api.adictosaltechno.com').rstrip('/')
+MCP_PUBLIC_URL = f'{API_PUBLIC_URL}/mcp'
+MCP_ALLOWED_HOSTS = config('MCP_ALLOWED_HOSTS', default='api.adictosaltechno.com').split(',')
+LOGIN_URL = '/admin/login/'
+
+OAUTH2_PROVIDER = {
+    'OIDC_ISS_ENDPOINT': API_PUBLIC_URL,
+    'SCOPES': {'noticias': 'Leer, crear, editar y publicar noticias'},
+    'DEFAULT_SCOPES': ['noticias'],
+    'AUTHORIZATION_CODE_EXPIRE_SECONDS': 120,
+    'ACCESS_TOKEN_EXPIRE_SECONDS': 60 * 60,
+    'REFRESH_TOKEN_EXPIRE_SECONDS': 30 * 24 * 60 * 60,
+    'REFRESH_TOKEN_GRACE_PERIOD_SECONDS': 60,
+    'REFRESH_TOKEN_REUSE_PROTECTION': True,
+    'ALLOW_LOCALHOST_LOOPBACK': True,
+    'DCR_ENABLED': True,
+    'DCR_REGISTRATION_PERMISSION_CLASSES': ('redaccion.acceso.PermisoRegistroClaude',),
+    'OAUTH2_RESPONSE_TYPES_SUPPORTED': ['code'],
+    'OAUTH2_GRANT_TYPES_SUPPORTED': ['authorization_code', 'refresh_token'],
+    'OAUTH2_TOKEN_ENDPOINT_AUTH_METHODS_SUPPORTED': ['none'],
+    'OAUTH2_PROTECTED_RESOURCE_IDENTIFIER': MCP_PUBLIC_URL,
+    'OAUTH2_PROTECTED_RESOURCE_AUTHORIZATION_SERVERS': [API_PUBLIC_URL],
+    'OAUTH2_PROTECTED_RESOURCE_NAME': 'Adictos al Techno',
+    'COMPLIANT_BCP_RFC9700_IMPLICIT_GRANT': True,
+    'COMPLIANT_BCP_RFC9700_PASSWORD_GRANT': True,
+    'COMPLIANT_BCP_RFC9700_PKCE_METHOD': True,
+    'COMPLIANT_BCP_RFC9700_ACCESS_TOKEN_TRANSPORT': True,
+    'COMPLIANT_BCP_RFC9700_AUTHZ_RESPONSE_ISS': True,
+    'COMPLIANT_BCP_RFC9700_TOKEN_STORAGE': True,
+}

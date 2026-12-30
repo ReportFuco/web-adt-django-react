@@ -4,6 +4,7 @@ from django import forms
 from django.conf import settings
 from django.contrib import admin
 from django.db import models as db_models
+from django.utils import timezone
 from django.utils.html import format_html
 from tinymce.widgets import TinyMCE
 
@@ -88,7 +89,10 @@ class FotoAdminInlineMixin:
 
 class FotoNoticiaInline(FotoAdminInlineMixin, admin.TabularInline):
     model = FotoNoticia
-    fields = ('imagen', 'preview_imagen', 'url_publica', 'titulo', 'descripcion', 'credito', 'orden', 'destacada')
+    fields = (
+        'imagen', 'preview_imagen', 'url_publica', 'titulo', 'descripcion', 'credito', 'orden', 'destacada',
+        'mostrar_en_galeria',
+    )
 
 
 class FotoEventoInline(FotoAdminInlineMixin, admin.TabularInline):
@@ -118,12 +122,18 @@ class TagAdmin(admin.ModelAdmin):
 class NoticiaAdmin(admin.ModelAdmin):
     form = NoticiaAdminForm
     inlines = [FotoNoticiaInline]
-    list_display = ["id", "titulo", "autor", "destacado", "vistas", "mostrar_tags", "fecha_publicacion"]
+    list_display = ["id", "titulo", "estado", "autor", "destacado", "vistas", "mostrar_tags", "fecha_publicacion"]
     prepopulated_fields = {"slug": ("titulo",)}
-    list_filter = ("autor", "destacado", "tags", "fecha_publicacion")
+    list_filter = ("estado", "autor", "destacado", "tags", "fecha_publicacion")
     search_fields = ["titulo", "contenido", "fuente", "autor__username", "tags__nombre"]
     filter_horizontal = ("tags",)
     readonly_fields = ("vistas", "likes", "fecha_publicacion")
+
+    def save_model(self, request, obj, form, change):
+        # Un borrador toma como fecha el momento en que se publica por primera vez.
+        if change and form.initial.get("estado") == Noticia.BORRADOR and obj.estado == Noticia.PUBLICADA:
+            obj.fecha_publicacion = timezone.now()
+        super().save_model(request, obj, form, change)
 
     @admin.display(description="Tags")
     def mostrar_tags(self, obj):

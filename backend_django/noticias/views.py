@@ -37,6 +37,8 @@ class NoticiaViewSet(viewsets.ModelViewSet):
             destacado = self.request.query_params.get('destacado')
             if destacado is not None:
                 qs = qs.filter(destacado=destacado.lower() in ('1', 'true'))
+        if self.action in ['list', 'retrieve']:
+            qs = qs.publicadas()
         return qs.distinct()
 
     def get_permissions(self):
@@ -194,8 +196,8 @@ class ComentarioViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         noticia_id = self.request.query_params.get('noticia', None)
         if noticia_id:
-            return Comentario.objects.filter(noticia_id=noticia_id)
-        return Comentario.objects.all()
+            return Comentario.objects.filter(noticia_id=noticia_id, noticia__estado=Noticia.PUBLICADA)
+        return Comentario.objects.filter(noticia__estado=Noticia.PUBLICADA)
 
     def perform_create(self, serializer):
         serializer.save(autor=self.request.user)
@@ -328,7 +330,9 @@ class GaleriaView(APIView):
 
     def get(self, request):
         fotos = list(itertools.chain(
-            FotoNoticia.objects.select_related('noticia').all(),
+            FotoNoticia.objects.select_related('noticia').filter(
+                Q(en_contenido=True) | Q(mostrar_en_galeria=True), noticia__estado=Noticia.PUBLICADA,
+            ),
             FotoEvento.objects.select_related('evento').all(),
             FotoEntrevista.objects.select_related('entrevista').all(),
         ))
@@ -392,7 +396,7 @@ class BusquedaView(APIView):
         if not query:
             return Response({'results': [], 'count': 0, 'next': None, 'previous': None})
 
-        noticias = Noticia.objects.filter(
+        noticias = Noticia.objects.publicadas().filter(
             Q(titulo__icontains=query) | Q(tags__nombre__icontains=query)
         ).distinct()
         eventos = Evento.objects.filter(

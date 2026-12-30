@@ -1,0 +1,18 @@
+{% extends "redaccion/base.html" %}
+{% block titulo %}Vista previa: {{ noticia.titulo }}{% endblock %}
+{% block estilos %}
+.aviso { padding: 8px 12px; border: 1px solid #777; font-size: .9rem; }
+img { display: block; max-width: 100%; height: auto; }
+figure { margin: 28px 0; } figcaption { margin-top: 8px; color: #b5b5b5; font-size: .9rem; }
+iframe { width: 100%; aspect-ratio: 16/9; height: auto; border: 0; }
+article { overflow-wrap: anywhere; } table { display: block; overflow-x: auto; }
+.galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+{% endblock %}
+{% block cuerpo %}
+<p class="aviso">Vista previa privada · {{ noticia.get_estado_display }} · Muestra textos y fotos; el diseño final es el de la página.</p>
+<h1>{{ noticia.titulo }}</h1>
+{% if portada %}<img src="{{ portada }}" alt="Portada">{% else %}<p class="suave">Aún no tiene portada.</p>{% endif %}
+<article>{{ contenido }}</article>
+{% if noticia.fuente %}<p class="suave">Fuente: {{ noticia.fuente }}</p>{% endif %}
+{% if galeria %}<h2>Galería</h2><div class="galeria">{% for url, alt in galeria %}<img src="{{ url }}" alt="{{ alt }}">{% endfor %}</div>{% endif %}
+{% endblock %}
