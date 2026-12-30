@@ -9,6 +9,7 @@ import DetailHero from "../../components/content/DetailHero";
 import DetailGallery from "../../components/content/DetailGallery";
 import DetailPageSkeleton from "../../components/content/DetailPageSkeleton";
 import InterviewGrid from "../../components/content/InterviewGrid";
+import InterviewGridSkeleton from "../../components/content/InterviewGridSkeleton";
 import SectionHead from "../../components/ui/SectionHead";
 import { MetaRow, MetaItem } from "../../components/ui/MetaRow";
 import Seo from "../../components/common/Seo";
@@ -123,7 +124,7 @@ function InterviewDetailPage() {
         <DetailGallery fotos={interview.fotos} />
       </div>
 
-      {relacionadas.length > 0 && (
+      {(relacionadasQuery.isPending || relacionadas.length > 0) && (
         <section className="wrap py-12" aria-labelledby="related-interviews-heading">
           <SectionHead
             kicker="Entrevistas"
@@ -132,7 +133,7 @@ function InterviewDetailPage() {
             linkTo="/entrevistas"
             linkLabel="Ver todas"
           />
-          <InterviewGrid entrevistas={relacionadas} />
+          {relacionadasQuery.isPending ? <InterviewGridSkeleton /> : <InterviewGrid entrevistas={relacionadas} />}
         </section>
       )}
     </>

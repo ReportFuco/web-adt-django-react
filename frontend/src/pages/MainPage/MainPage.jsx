@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import PropTypes from "prop-types";
 
 import Seo from "../../components/common/Seo";
@@ -6,7 +7,6 @@ import HeroSkeleton from "../../components/home/HeroSkeleton";
 import HeroSupport from "../../components/home/HeroSupport";
 import HeroSupportSkeleton from "../../components/home/HeroSupportSkeleton";
 import Headlines from "../../components/home/Headlines";
-import HeadlinesSkeleton from "../../components/home/HeadlinesSkeleton";
 import Gallery from "../../components/home/Gallery";
 import GallerySkeleton from "../../components/home/GallerySkeleton";
 import CommunityStats from "../../components/home/CommunityStats";
@@ -14,7 +14,6 @@ import ContactForm from "../../components/home/ContactForm";
 import NewsList from "../../components/content/NewsList";
 import NewsListSkeleton from "../../components/content/NewsListSkeleton";
 import EventCards from "../../components/content/EventCards";
-import EventCardsSkeleton from "../../components/content/EventCardsSkeleton";
 import InterviewGrid from "../../components/content/InterviewGrid";
 import InterviewGridSkeleton from "../../components/content/InterviewGridSkeleton";
 import SectionHead from "../../components/ui/SectionHead";
@@ -24,19 +23,8 @@ import ErrorState from "../../components/ui/ErrorState";
 import { trackAnuncioClick } from "../../services/api";
 import useHomeData from "../../hooks/useHomeData";
 
-/**
- * Placeholder de anuncio (Fase 7 §C): mientras `ads` está loading reserva el
- * alto del billboard para no insertarlo tarde encima de contenido visible;
- * si ya resolvió y no hay anuncio para esa ubicación, no ocupa espacio.
- */
-function AdBillboard({ anuncio, loading }) {
-  if (loading) {
-    return (
-      <div className="wrap py-12">
-        <div aria-hidden="true" className="min-h-[220px]" />
-      </div>
-    );
-  }
+/** Anuncio del home; si no hay uno para esa ubicación, no ocupa espacio. */
+function AdBillboard({ anuncio }) {
   if (!anuncio) return null;
   return (
     <div className="wrap py-12">
@@ -58,7 +46,6 @@ AdBillboard.propTypes = {
     enlace: PropTypes.string,
     cta_text: PropTypes.string,
   }),
-  loading: PropTypes.bool,
 };
 
 function MainPage() {
@@ -71,6 +58,9 @@ function MainPage() {
   const entrevistasList = interviews.data ?? [];
   const galeriaList = gallery.data ?? [];
   const adsData = ads.data ?? {};
+  // Agenda y anuncios pueden venir vacíos: hasta saberlo no se arma lo que va
+  // bajo la portada, así nada ya visible se corre cuando desaparece un hueco.
+  const feedReady = !heroNews.loading && !events.loading && !ads.loading;
 
   return (
     <>
@@ -120,122 +110,127 @@ function MainPage() {
         </div>
       )}
 
-      {events.loading ? <HeadlinesSkeleton /> : <Headlines eventos={eventosList.slice(0, 3)} />}
+      {feedReady ? (
+        <Fragment key="feed">
+          <Headlines eventos={eventosList.slice(0, 3)} />
 
-      <AdBillboard anuncio={adsData.betweenNewsEvents} loading={ads.loading} />
+          <AdBillboard anuncio={adsData.betweenNewsEvents} />
 
-      <section className="wrap py-24" aria-labelledby="news-heading">
-        <SectionHead
-          kicker="Noticias"
-          title="Últimas noticias"
-          headingId="news-heading"
-          linkTo="/noticias"
-          linkLabel="Ver todas las noticias"
-        />
-        {heroNews.loading ? (
-          <NewsListSkeleton />
-        ) : newsListItems.length ? (
-          <NewsList noticias={newsListItems} />
-        ) : heroNews.error ? (
-          <ErrorState description="No se pudieron cargar las noticias." />
-        ) : (
-          <EmptyState description="Todavía no hay noticias publicadas." />
-        )}
-      </section>
-
-      <section className="wrap py-24" aria-labelledby="events-heading">
-        <SectionHead
-          kicker="Eventos"
-          title="Próximos eventos"
-          headingId="events-heading"
-          linkTo="/eventos"
-          linkLabel="Ver calendario completo"
-        />
-        {events.loading ? (
-          <EventCardsSkeleton />
-        ) : eventosList.length ? (
-          <EventCards eventos={eventosList.slice(0, 4)} />
-        ) : events.error ? (
-          <ErrorState description="No se pudieron cargar los eventos." />
-        ) : (
-          <EmptyState description="No hay eventos próximos por ahora." />
-        )}
-      </section>
-
-      <AdBillboard anuncio={adsData.betweenEventsInterviews} loading={ads.loading} />
-
-      <section className="wrap py-24" aria-labelledby="interviews-heading">
-        <SectionHead
-          kicker="Entrevistas"
-          title="Voces de la escena"
-          headingId="interviews-heading"
-          linkTo="/entrevistas"
-          linkLabel="Ver todas las entrevistas"
-        />
-        {interviews.loading ? (
-          <InterviewGridSkeleton />
-        ) : entrevistasList.length ? (
-          <InterviewGrid entrevistas={entrevistasList} />
-        ) : interviews.error ? (
-          <ErrorState description="No se pudieron cargar las entrevistas." />
-        ) : (
-          <EmptyState description="Todavía no hay entrevistas publicadas." />
-        )}
-      </section>
-
-      <AdBillboard anuncio={adsData.afterInterviews} loading={ads.loading} />
-
-      {gallery.loading ? (
-        <section className="bg-bg-soft py-24" aria-labelledby="gallery-heading">
-          <div className="wrap">
+          <section className="wrap py-24" aria-labelledby="news-heading">
             <SectionHead
-              kicker="Escena"
-              title="Galería"
-              headingId="gallery-heading"
-              linkTo="/cultura"
-              linkLabel="Ver galería completa"
+              kicker="Noticias"
+              title="Últimas noticias"
+              headingId="news-heading"
+              linkTo="/noticias"
+              linkLabel="Ver todas las noticias"
             />
-            <GallerySkeleton />
-          </div>
-        </section>
-      ) : gallery.error ? (
-        <section className="bg-bg-soft py-24" aria-labelledby="gallery-heading">
-          <div className="wrap">
-            <SectionHead
-              kicker="Escena"
-              title="Galería"
-              headingId="gallery-heading"
-              linkTo="/cultura"
-              linkLabel="Ver galería completa"
-            />
-            <ErrorState description="No se pudo cargar la galería." />
-          </div>
-        </section>
-      ) : (
-        galeriaList.length > 0 && (
-          <section className="bg-bg-soft py-24" aria-labelledby="gallery-heading">
-            <div className="wrap">
-              <SectionHead
-                kicker="Escena"
-                title="Galería"
-                headingId="gallery-heading"
-                linkTo="/cultura"
-                linkLabel="Ver galería completa"
-              />
-              <Gallery fotos={galeriaList} />
-            </div>
+            {newsListItems.length ? (
+              <NewsList noticias={newsListItems} />
+            ) : heroNews.error ? (
+              <ErrorState description="No se pudieron cargar las noticias." />
+            ) : (
+              <EmptyState description="Todavía no hay noticias publicadas." />
+            )}
           </section>
-        )
+
+          <section className="wrap py-24" aria-labelledby="events-heading">
+            <SectionHead
+              kicker="Eventos"
+              title="Próximos eventos"
+              headingId="events-heading"
+              linkTo="/eventos"
+              linkLabel="Ver calendario completo"
+            />
+            {eventosList.length ? (
+              <EventCards eventos={eventosList.slice(0, 4)} />
+            ) : events.error ? (
+              <ErrorState description="No se pudieron cargar los eventos." />
+            ) : (
+              <EmptyState description="No hay eventos próximos por ahora." />
+            )}
+          </section>
+
+          <AdBillboard anuncio={adsData.betweenEventsInterviews} />
+
+          <section className="wrap py-24" aria-labelledby="interviews-heading">
+            <SectionHead
+              kicker="Entrevistas"
+              title="Voces de la escena"
+              headingId="interviews-heading"
+              linkTo="/entrevistas"
+              linkLabel="Ver todas las entrevistas"
+            />
+            {interviews.loading ? (
+              <InterviewGridSkeleton />
+            ) : entrevistasList.length ? (
+              <InterviewGrid entrevistas={entrevistasList} />
+            ) : interviews.error ? (
+              <ErrorState description="No se pudieron cargar las entrevistas." />
+            ) : (
+              <EmptyState description="Todavía no hay entrevistas publicadas." />
+            )}
+          </section>
+
+          <AdBillboard anuncio={adsData.afterInterviews} />
+
+          {gallery.loading ? (
+            <section className="bg-bg-soft py-24" aria-labelledby="gallery-heading">
+              <div className="wrap">
+                <SectionHead
+                  kicker="Escena"
+                  title="Galería"
+                  headingId="gallery-heading"
+                  linkTo="/cultura"
+                  linkLabel="Ver galería completa"
+                />
+                <GallerySkeleton />
+              </div>
+            </section>
+          ) : gallery.error ? (
+            <section className="bg-bg-soft py-24" aria-labelledby="gallery-heading">
+              <div className="wrap">
+                <SectionHead
+                  kicker="Escena"
+                  title="Galería"
+                  headingId="gallery-heading"
+                  linkTo="/cultura"
+                  linkLabel="Ver galería completa"
+                />
+                <ErrorState description="No se pudo cargar la galería." />
+              </div>
+            </section>
+          ) : (
+            galeriaList.length > 0 && (
+              <section className="bg-bg-soft py-24" aria-labelledby="gallery-heading">
+                <div className="wrap">
+                  <SectionHead
+                    kicker="Escena"
+                    title="Galería"
+                    headingId="gallery-heading"
+                    linkTo="/cultura"
+                    linkLabel="Ver galería completa"
+                  />
+                  <Gallery fotos={galeriaList} />
+                </div>
+              </section>
+            )
+          )}
+
+          <section className="wrap py-24" aria-labelledby="community-heading">
+            <h2 className="sr-only" id="community-heading">
+              Comunidad
+            </h2>
+            <CommunityStats />
+          </section>
+
+          <ContactForm />
+        </Fragment>
+      ) : (
+        <section key="feed-pending" className="wrap py-24">
+          <SectionHead kicker="Noticias" title="Últimas noticias" linkTo="/noticias" linkLabel="Ver todas las noticias" />
+          <NewsListSkeleton />
+        </section>
       )}
-
-      <section className="wrap py-24" aria-labelledby="community-heading">
-        <h2 className="sr-only" id="community-heading">
-          Comunidad
-        </h2>
-        <CommunityStats />
-      </section>
-
-      <ContactForm />
     </>
   );
 }

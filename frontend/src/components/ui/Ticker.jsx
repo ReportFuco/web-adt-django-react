@@ -10,7 +10,7 @@ import LinkGlyph from "./LinkGlyph";
  * `prefers-reduced-motion` detienen la animación — escuchando *cambios*,
  * no solo el valor al montar (AUDITORIA.md defecto #5/#9.4).
  */
-function Ticker({ items, onItemClick }) {
+function Ticker({ items, loading = false, onItemClick }) {
   const [userPaused, setUserPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(
     () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -23,7 +23,10 @@ function Ticker({ items, onItemClick }) {
     return () => mql.removeEventListener("change", handleChange);
   }, []);
 
-  if (!items?.length) return null;
+  // Reserva el alto de la franja mientras carga, para que no empuje la página.
+  if (!items?.length) {
+    return loading ? <div aria-hidden="true" className="h-[35px] border-t border-line bg-bg-soft" /> : null;
+  }
 
   const isPaused = userPaused || reducedMotion;
 
@@ -77,6 +80,7 @@ Ticker.propTypes = {
       href: PropTypes.string,
     })
   ).isRequired,
+  loading: PropTypes.bool,
   onItemClick: PropTypes.func,
 };
 

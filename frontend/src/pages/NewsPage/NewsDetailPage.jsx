@@ -15,6 +15,7 @@ import DetailHero from "../../components/content/DetailHero";
 import DetailGallery from "../../components/content/DetailGallery";
 import DetailPageSkeleton from "../../components/content/DetailPageSkeleton";
 import NewsList from "../../components/content/NewsList";
+import NewsListSkeleton from "../../components/content/NewsListSkeleton";
 import SectionHead from "../../components/ui/SectionHead";
 import { MetaRow, MetaItem } from "../../components/ui/MetaRow";
 import { sanitizeHTML } from "../../utils/htmlSanitizer";
@@ -206,7 +207,7 @@ function NewsDetailPage() {
         </div>
       </div>
 
-      {relacionadas.length > 0 && (
+      {(relacionadasQuery.isPending || relacionadas.length > 0) && (
         <section className="wrap py-12" aria-labelledby="related-news-heading">
           <SectionHead
             kicker="Noticias"
@@ -215,7 +216,7 @@ function NewsDetailPage() {
             linkTo="/noticias"
             linkLabel="Ver todas"
           />
-          <NewsList noticias={relacionadas} />
+          {relacionadasQuery.isPending ? <NewsListSkeleton /> : <NewsList noticias={relacionadas} />}
         </section>
       )}
     </>

@@ -24,12 +24,14 @@ function NewsPage() {
     placeholderData: keepPreviousData,
   });
 
-  const { data: tagsData } = useQuery({
+  const { data: tagsData, isPending: tagsPending } = useQuery({
     queryKey: qk.tags(),
     queryFn: () => fetchTags(),
     staleTime: 30 * 60 * 1000,
   });
-  const tags = tagsData?.results ?? [];
+  // Filtros y listado aparecen juntos: si los filtros llegan después, empujan la lista.
+  const loading = isPending || tagsPending;
+  const tags = loading ? [] : (tagsData?.results ?? []);
 
   const updateParams = (next) => {
     const params = new URLSearchParams(searchParams);
@@ -63,7 +65,7 @@ function NewsPage() {
           onSelect={(nextTag) => updateParams({ tag: nextTag, page: null })}
         />
 
-        {isPending ? (
+        {loading ? (
           <NewsListSkeleton />
         ) : isError ? (
           <ErrorState description="No se pudieron cargar las noticias." />

@@ -41,8 +41,8 @@ function useTheme() {
   return [theme, () => setTheme((prev) => (prev === "dark" ? "light" : "dark"))];
 }
 
-// Header más grande y levemente transparente en el tope de la página;
-// compacto y sólido apenas se hace scroll.
+// Header levemente transparente en el tope de la página; sólido apenas se
+// hace scroll.
 function useAtTop() {
   const [atTop, setAtTop] = useState(() => (typeof window === "undefined" ? true : window.scrollY <= 4));
 
@@ -58,6 +58,7 @@ function useAtTop() {
 function useTickerItems() {
   const [items, setItems] = useState([]);
   const [franja, setFranja] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -81,6 +82,7 @@ function useTickerItems() {
         : [];
 
       setItems([...franjaItem, ...headlineItems]);
+      setLoading(false);
     }
 
     load();
@@ -96,7 +98,7 @@ function useTickerItems() {
     []
   );
 
-  return { items, handleItemClick, franja };
+  return { items, loading, handleItemClick, franja };
 }
 
 function useMobileNav() {
@@ -307,7 +309,7 @@ function AccountControl() {
 
 function Header() {
   const [theme, toggleTheme] = useTheme();
-  const { items: tickerItems, handleItemClick } = useTickerItems();
+  const { items: tickerItems, loading: tickerLoading, handleItemClick } = useTickerItems();
   const mobileNav = useMobileNav();
   const { redes } = useRedesSociales();
   const atTop = useAtTop();
@@ -329,12 +331,8 @@ function Header() {
         atTop ? "bg-bg/90" : "bg-bg"
       )}
     >
-      <div
-        className={cn(
-          "wrap flex items-center justify-between gap-6 transition-[padding] duration-[var(--adt-dur-fast)]",
-          atTop ? "py-6" : "py-4"
-        )}
-      >
+      {/* Alto constante: cambiar el padding al hacer scroll movía toda la página. */}
+      <div className="wrap flex items-center justify-between gap-6 py-4">
         <div className="flex min-w-0 flex-1 items-center gap-12">
           <Link
             to="/"
@@ -409,7 +407,7 @@ function Header() {
         </div>
       </div>
 
-      <Ticker items={tickerItems} onItemClick={handleItemClick} />
+      <Ticker items={tickerItems} loading={tickerLoading} onItemClick={handleItemClick} />
 
       {mobileNavMounted && (
         <div

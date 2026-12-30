@@ -7,6 +7,9 @@ import { postContact } from "../../services/api";
 const inputClass =
   "min-h-11 rounded-adt border border-control-line bg-surface px-3.5 py-3 text-text transition-colors duration-[var(--adt-dur-fast)] focus:border-signal focus:outline-none";
 
+const MAX_PHONE_DIGITS = 11; // `Contacto.telefono` guarda 11 caracteres: 56 9 1234 5678
+const phoneDigits = (value) => (value || "").replace(/\D/g, "");
+
 /**
  * Formulario de contacto (DESIGN.md §9.6 — `contact`/`field`). Campos
  * alineados al contrato real de `Contacto` (DECISIONES.md #7: sin
@@ -31,7 +34,7 @@ function ContactForm() {
         nombre_contacto: data.nombre_contacto,
         apellido_contacto: data.apellido_contacto,
         email: data.email,
-        telefono: data.telefono || undefined,
+        telefono: phoneDigits(data.telefono) || undefined,
       });
       setStatus("success");
       reset();
@@ -137,10 +140,27 @@ function ContactForm() {
                 id="f-telefono"
                 type="tel"
                 autoComplete="tel"
-                maxLength={11}
+                maxLength={20}
+                placeholder="+56 9 1234 5678"
                 className={inputClass}
-                {...register("telefono")}
+                aria-invalid={!!errors.telefono}
+                aria-describedby={errors.telefono ? "f-telefono-error" : undefined}
+                {...register("telefono", {
+                  validate: (value) => {
+                    if (!value?.trim()) return true;
+                    const digits = phoneDigits(value).length;
+                    return (
+                      (digits >= 8 && digits <= MAX_PHONE_DIGITS) ||
+                      "Revisa el teléfono: debe tener entre 8 y 11 números, por ejemplo +56 9 1234 5678"
+                    );
+                  },
+                })}
               />
+              {errors.telefono && (
+                <p id="f-telefono-error" className="text-sm text-red-400">
+                  {errors.telefono.message}
+                </p>
+              )}
             </div>
           </div>
 
