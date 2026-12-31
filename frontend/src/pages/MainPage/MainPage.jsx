@@ -79,10 +79,7 @@ function MainPage() {
       />
 
       {heroNews.loading ? (
-        <section
-          className="wrap grid grid-cols-1 gap-6 pt-6 pb-12 min-[960px]:grid-cols-[1.4fr_1fr] min-[1101px]:grid-cols-[1.7fr_1fr]"
-          aria-labelledby="hero-heading"
-        >
+        <section aria-labelledby="hero-heading">
           <h2 className="sr-only" id="hero-heading">
             Historia principal
           </h2>
@@ -90,10 +87,7 @@ function MainPage() {
           <HeroSupportSkeleton />
         </section>
       ) : heroSlides.length ? (
-        <section
-          className="wrap grid grid-cols-1 gap-6 pt-6 pb-12 min-[960px]:grid-cols-[1.4fr_1fr] min-[1101px]:grid-cols-[1.7fr_1fr]"
-          aria-labelledby="hero-heading"
-        >
+        <section aria-labelledby="hero-heading">
           <h2 className="sr-only" id="hero-heading">
             Historia principal
           </h2>

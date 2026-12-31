@@ -257,19 +257,22 @@ markup exacto.
   accesible. Botones ícono de 44px:
   buscar, **theme-toggle** (¡vive en el header, no flotante!), y `nav-toggle`
   (≤860px).
-- **Ticker-strip** bajo el header: lista en loop horizontal (duplicada para loop
+- **Barra de mensaje** (`AnnouncementBar`): negra en ambos temas, fija sobre el
+  header. Se edita en el admin, «Franja superior» (manda la más nueva).
+- **Sobre el hero** (`data-hero-bajo-header`) el header es transparente mientras
+  se esté arriba, con logo y menú en blanco; al bajar vuelve a ser sólido.
+- **Ticker-strip** bajo el header, no queda fijo al bajar: lista en loop horizontal (duplicada para loop
   perfecto, la 2ª mitad `aria-hidden`), botón de pausa con estado. Alimentar con
-  la franja/últimos titulares del backend. Escuchar cambios de
+  los últimos titulares. Escuchar cambios de
   `prefers-reduced-motion`, no solo el valor al montar.
 - Menú móvil: el ID de `aria-controls` debe existir; Escape/cambio de ruta/cambio
   de breakpoint cierran el menú; se gestiona foco y se devuelve al toggle.
 
 ### 9.5 Hero editorial
-- Grilla `1.7fr / 1fr` (colapsa a 1 col ≤960px).
-- `hero-lead`: foto de fondo a sangre, `scrim` en degradado hacia arriba, texto
-  sobre el velo, marco de corchetes `signal` en esquinas, `hero-overline` con
-  eslabón. Debe caber en el primer viewport.
-- `hero-support`: aside con 4 ítems numerados (01–04) "También en portada"
+- `hero-lead`: foto a todo el ancho por debajo del header, `scrim` arriba y
+  abajo, texto alineado al contenedor, `hero-overline` con eslabón. Debe caber
+  en el primer viewport.
+- `hero-support`: fila bajo la foto (4 col; 2 en tablet) con 4 ítems numerados (01–04) "También en portada"
   (thumb 1:1 + título + tag). Un solo hero por página (reemplaza el carrusel).
 
 ### 9.6 Módulos de contenido

@@ -25,7 +25,7 @@ function Ticker({ items, loading = false, onItemClick }) {
 
   // Reserva el alto de la franja mientras carga, para que no empuje la página.
   if (!items?.length) {
-    return loading ? <div aria-hidden="true" className="h-[35px] border-t border-line bg-bg-soft" /> : null;
+    return loading ? <div aria-hidden="true" className="h-[35px] border-b border-line bg-bg-soft" /> : null;
   }
 
   const isPaused = userPaused || reducedMotion;
@@ -48,7 +48,7 @@ function Ticker({ items, loading = false, onItemClick }) {
     <div
       role="region"
       aria-label="Titulares en rotación"
-      className="group flex items-center gap-4 border-t border-line bg-bg-soft px-4"
+      className="group flex items-center gap-4 border-b border-line bg-bg-soft px-4"
     >
       <div className="flex-1 overflow-hidden">
         <ul

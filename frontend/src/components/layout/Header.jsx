@@ -3,7 +3,8 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Menu, Moon, Search, Sun, User, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "../../context/AuthContext";
-import { franjaMensaje, getNoticias, trackFranjaClick } from "../../services/api";
+import { getNoticias } from "../../services/api";
+import AnnouncementBar from "./AnnouncementBar";
 import Logo from "../ui/Logo";
 import Ticker from "../ui/Ticker";
 import { ICONS_BY_RED } from "../ui/SocialIcons";
@@ -42,7 +43,8 @@ function useTheme() {
 }
 
 // Header levemente transparente en el tope de la página; sólido apenas se
-// hace scroll.
+// hace scroll. Sobre el hero de la portada es transparente del todo
+// (index.css, "Header sobre el hero").
 function useAtTop() {
   const [atTop, setAtTop] = useState(() => (typeof window === "undefined" ? true : window.scrollY <= 4));
 
@@ -57,48 +59,29 @@ function useAtTop() {
 
 function useTickerItems() {
   const [items, setItems] = useState([]);
-  const [franja, setFranja] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
 
-    async function load() {
-      const [franjaRes, noticiasRes] = await Promise.all([
-        franjaMensaje().catch(() => null),
-        getNoticias(),
-      ]);
+    getNoticias().then((res) => {
       if (cancelled) return;
-
-      setFranja(franjaRes || null);
-      const headlineItems = (noticiasRes.results || []).slice(0, 4).map((noticia) => ({
-        id: `noticia-${noticia.id}`,
-        label: noticia.titulo,
-        href: `/noticias/${noticia.id}/${noticia.slug}`,
-      }));
-
-      const franjaItem = franjaRes?.contenido
-        ? [{ id: `franja-${franjaRes.id}`, label: franjaRes.contenido, href: franjaRes.url || undefined, franjaId: franjaRes.id }]
-        : [];
-
-      setItems([...franjaItem, ...headlineItems]);
+      setItems(
+        (res.results || []).slice(0, 5).map((noticia) => ({
+          id: `noticia-${noticia.id}`,
+          label: noticia.titulo,
+          href: `/noticias/${noticia.id}/${noticia.slug}`,
+        }))
+      );
       setLoading(false);
-    }
+    });
 
-    load();
     return () => {
       cancelled = true;
     };
   }, []);
 
-  const handleItemClick = useCallback(
-    (item) => {
-      if (item.franjaId) trackFranjaClick(item.franjaId);
-    },
-    []
-  );
-
-  return { items, loading, handleItemClick, franja };
+  return { items, loading };
 }
 
 function useMobileNav() {
@@ -309,7 +292,7 @@ function AccountControl() {
 
 function Header() {
   const [theme, toggleTheme] = useTheme();
-  const { items: tickerItems, loading: tickerLoading, handleItemClick } = useTickerItems();
+  const { items: tickerItems, loading: tickerLoading } = useTickerItems();
   const mobileNav = useMobileNav();
   const { redes } = useRedesSociales();
   const atTop = useAtTop();
@@ -325,147 +308,155 @@ function Header() {
   );
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-40 border-b border-line transition-colors duration-[var(--adt-dur-fast)]",
-        atTop ? "bg-bg/90" : "bg-bg"
-      )}
-    >
-      {/* Alto constante: cambiar el padding al hacer scroll movía toda la página. */}
-      <div className="wrap flex items-center justify-between gap-6 py-4">
-        <div className="flex min-w-0 flex-1 items-center gap-12">
-          <Link
-            to="/"
-            aria-label="Adictos al Techno, inicio"
-            className="flex shrink-0 items-center"
-          >
-            <Logo className="h-11 w-auto" />
-          </Link>
+    <>
+      <header
+        data-cabecera=""
+        data-arriba={atTop}
+        className={cn(
+          "sticky top-0 z-40 border-b border-line transition-colors duration-[var(--adt-dur-fast)]",
+          atTop ? "bg-bg/90" : "bg-bg"
+        )}
+      >
+        {/* Alto constante: cambiar el padding al hacer scroll movía toda la página. */}
+        <AnnouncementBar />
+        <div data-cabecera-fila="" className="wrap flex items-center justify-between gap-6 py-4">
+          <div className="flex min-w-0 flex-1 items-center gap-12">
+            <Link
+              to="/"
+              aria-label="Adictos al Techno, inicio"
+              className="flex shrink-0 items-center"
+            >
+              <Logo className="h-11 w-auto" />
+            </Link>
 
-          <nav aria-label="Navegación principal" className="hidden items-center gap-6 min-[861px]:flex">
-            {NAV_ITEMS.map((item) => (
-              <NavLink key={item.to} to={item.to} className={navLinkClass}>
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-0.5">
-          <div
-            aria-label="Redes sociales de Adictos al Techno"
-            className="hidden items-center gap-0.5 min-[761px]:flex"
-          >
-            {redes.map(({ id, red, label, url }) => {
-              const Icon = ICONS_BY_RED[red];
-              return (
-                <a
-                  key={id}
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  title={label}
-                  className="flex h-[38px] w-[38px] items-center justify-center rounded-adt text-text-soft transition-[transform,background-color,border-color,color] duration-[var(--adt-dur-fast)] hover:-translate-y-0.5 hover:border hover:border-line hover:bg-surface hover:text-signal focus-visible:-translate-y-0.5 focus-visible:border focus-visible:border-line focus-visible:bg-surface focus-visible:text-signal"
-                >
-                  <Icon width={17} height={17} />
-                </a>
-              );
-            })}
+            <nav aria-label="Navegación principal" className="hidden items-center gap-6 min-[861px]:flex">
+              {NAV_ITEMS.map((item) => (
+                <NavLink key={item.to} to={item.to} className={navLinkClass}>
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
           </div>
-          <span aria-hidden="true" className="mx-1.5 hidden h-6 w-px bg-line min-[761px]:block" />
 
-          <HeaderSearch />
+          <div className="flex shrink-0 items-center gap-0.5">
+            <div
+              aria-label="Redes sociales de Adictos al Techno"
+              className="hidden items-center gap-0.5 min-[761px]:flex"
+            >
+              {redes.map(({ id, red, label, url }) => {
+                const Icon = ICONS_BY_RED[red];
+                return (
+                  <a
+                    key={id}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    title={label}
+                    className="flex h-[38px] w-[38px] items-center justify-center rounded-adt text-text-soft transition-[transform,background-color,border-color,color] duration-[var(--adt-dur-fast)] hover:-translate-y-0.5 hover:border hover:border-line hover:bg-surface hover:text-signal focus-visible:-translate-y-0.5 focus-visible:border focus-visible:border-line focus-visible:bg-surface focus-visible:text-signal"
+                  >
+                    <Icon width={17} height={17} />
+                  </a>
+                );
+              })}
+            </div>
+            <span aria-hidden="true" className="mx-1.5 hidden h-6 w-px bg-line min-[761px]:block" />
 
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
-            aria-pressed={theme === "light"}
-            className="flex h-11 w-11 items-center justify-center rounded-adt text-text hover:bg-surface"
-          >
-            {theme === "dark" ? <Sun className="h-[19px] w-[19px]" strokeWidth={2} /> : <Moon className="h-[19px] w-[19px]" strokeWidth={2} />}
-          </button>
+            <HeaderSearch />
 
-          <AccountControl />
-
-          <button
-            ref={mobileNav.toggleRef}
-            type="button"
-            onClick={() => mobileNav.setOpen(true)}
-            aria-label="Abrir menú"
-            aria-expanded={mobileNav.open}
-            aria-controls="mobile-nav"
-            className="flex h-11 w-11 items-center justify-center rounded-adt text-text hover:bg-surface min-[861px]:hidden"
-          >
-            <Menu className="h-5 w-5" strokeWidth={2} />
-          </button>
-        </div>
-      </div>
-
-      <Ticker items={tickerItems} loading={tickerLoading} onItemClick={handleItemClick} />
-
-      {mobileNavMounted && (
-        <div
-          id="mobile-nav"
-          ref={mobileNav.panelRef}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menú de navegación"
-          className={cn(
-            "fixed inset-0 z-50 flex flex-col bg-bg transition-[opacity,transform] duration-[250ms] ease-[var(--adt-ease-standard)] min-[861px]:hidden",
-            mobileNavEntered ? "translate-x-0 opacity-100" : "translate-x-6 opacity-0"
-          )}
-        >
-          <div className="wrap flex items-center justify-between py-4">
-            <span className="font-display text-lg font-extrabold uppercase">Menú</span>
             <button
               type="button"
-              onClick={mobileNav.close}
-              aria-label="Cerrar menú"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+              aria-pressed={theme === "light"}
               className="flex h-11 w-11 items-center justify-center rounded-adt text-text hover:bg-surface"
             >
-              <X className="h-5 w-5" strokeWidth={2} />
+              {theme === "dark" ? <Sun className="h-[19px] w-[19px]" strokeWidth={2} /> : <Moon className="h-[19px] w-[19px]" strokeWidth={2} />}
+            </button>
+
+            <AccountControl />
+
+            <button
+              ref={mobileNav.toggleRef}
+              type="button"
+              onClick={() => mobileNav.setOpen(true)}
+              aria-label="Abrir menú"
+              aria-expanded={mobileNav.open}
+              aria-controls="mobile-nav"
+              className="flex h-11 w-11 items-center justify-center rounded-adt text-text hover:bg-surface min-[861px]:hidden"
+            >
+              <Menu className="h-5 w-5" strokeWidth={2} />
             </button>
           </div>
-          <nav aria-label="Navegación principal" className="wrap flex flex-1 flex-col gap-1 py-4">
-            {NAV_ITEMS.map((item, index) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                style={{ transitionDelay: mobileNavEntered ? `${80 + index * 45}ms` : undefined }}
-                className={({ isActive }) =>
-                  cn(
-                    "adt-reveal border-b border-line py-4 text-lg font-bold uppercase tracking-[0.04em]",
-                    mobileNavEntered && "is-visible",
-                    isActive && "text-signal"
-                  )
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
-          <div className="wrap flex items-center gap-2 border-t border-line py-4">
-            {redes.map(({ id, red, label, url }) => {
-              const Icon = ICONS_BY_RED[red];
-              return (
-                <a
-                  key={id}
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="flex h-11 w-11 items-center justify-center rounded-adt border border-line text-text-soft hover:border-signal hover:text-signal"
-                >
-                  <Icon width={17} height={17} />
-                </a>
-              );
-            })}
-          </div>
         </div>
-      )}
-    </header>
+
+        {mobileNavMounted && (
+          <div
+            id="mobile-nav"
+            ref={mobileNav.panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menú de navegación"
+            className={cn(
+              "fixed inset-0 z-50 flex flex-col bg-bg transition-[opacity,transform] duration-[250ms] ease-[var(--adt-ease-standard)] min-[861px]:hidden",
+              mobileNavEntered ? "translate-x-0 opacity-100" : "translate-x-6 opacity-0"
+            )}
+          >
+            <div className="wrap flex items-center justify-between py-4">
+              <span className="font-display text-lg font-extrabold uppercase">Menú</span>
+              <button
+                type="button"
+                onClick={mobileNav.close}
+                aria-label="Cerrar menú"
+                className="flex h-11 w-11 items-center justify-center rounded-adt text-text hover:bg-surface"
+              >
+                <X className="h-5 w-5" strokeWidth={2} />
+              </button>
+            </div>
+            <nav aria-label="Navegación principal" className="wrap flex flex-1 flex-col gap-1 py-4">
+              {NAV_ITEMS.map((item, index) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  style={{ transitionDelay: mobileNavEntered ? `${80 + index * 45}ms` : undefined }}
+                  className={({ isActive }) =>
+                    cn(
+                      "adt-reveal border-b border-line py-4 text-lg font-bold uppercase tracking-[0.04em]",
+                      mobileNavEntered && "is-visible",
+                      isActive && "text-signal"
+                    )
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
+            <div className="wrap flex items-center gap-2 border-t border-line py-4">
+              {redes.map(({ id, red, label, url }) => {
+                const Icon = ICONS_BY_RED[red];
+                return (
+                  <a
+                    key={id}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="flex h-11 w-11 items-center justify-center rounded-adt border border-line text-text-soft hover:border-signal hover:text-signal"
+                  >
+                    <Icon width={17} height={17} />
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* Fuera del <header>: fijo queda el mensaje y el menú, no los titulares. */}
+      <div data-cabecera-ticker="" className="relative z-30">
+        <Ticker items={tickerItems} loading={tickerLoading} />
+      </div>
+    </>
   );
 }
 

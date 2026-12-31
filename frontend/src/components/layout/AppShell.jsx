@@ -22,7 +22,7 @@ function AppShell() {
         Saltar al contenido
       </a>
       <Header />
-      <div className="overflow-x-hidden">
+      <div data-contenido="" className="overflow-x-hidden">
         <main id="main">
           <Outlet />
         </main>

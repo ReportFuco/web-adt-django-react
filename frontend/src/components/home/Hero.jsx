@@ -42,33 +42,33 @@ function HeroSlide({ noticia, active, primed }) {
           className="absolute inset-0 h-full w-full object-cover"
         />
       )}
-      <div className="relative z-[2] flex h-full flex-col justify-end bg-gradient-to-t from-black/95 via-black/70 to-transparent px-5 pb-6 pt-10 sm:px-8 sm:pb-10 sm:pt-24">
-        <span className="mb-2 inline-flex items-center gap-2 text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-signal">
-          <LinkGlyph size={15} />
-          Historia destacada
-        </span>
-        <h1 className="mb-3 text-balance text-on-photo text-[clamp(1.375rem,6.2vw,2.25rem)] sm:text-[clamp(2.1rem,1.2vw+1.9rem,3.9rem)]">
-          <Link to={href} className="block hover:text-signal" tabIndex={active ? 0 : -1}>
-            {noticia.titulo}
-          </Link>
-        </h1>
-        {dek && (
-          <p className="mb-4 hidden max-w-[52ch] text-[1.0625rem] text-on-photo/82 sm:block">{dek}</p>
-        )}
-        <MetaRow className="mb-6 text-on-photo/62">
-          {minutes && <MetaItem icon={Clock}>{minutes} MIN DE LECTURA</MetaItem>}
-          {noticia.fecha_publicacion && (
-            <MetaItem icon={Calendar}>{formatShortDate(noticia.fecha_publicacion)}</MetaItem>
-          )}
-        </MetaRow>
-        <Cta
-          to={href}
-          variant="primary"
-          tabIndex={active ? 0 : -1}
-          className="w-max bg-[#f3f1eb] text-[#0a0a0a] hover:bg-signal hover:text-on-signal"
-        >
-          Leer noticia
-        </Cta>
+      <div className="relative z-[2] flex h-full flex-col justify-end bg-gradient-to-t from-black/90 via-black/55 to-transparent">
+        <div className="wrap pb-6 max-[359px]:pb-10 sm:pb-12">
+          <span className="mb-2 inline-flex items-center gap-2 text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-signal">
+            <LinkGlyph size={15} />
+            Historia destacada
+          </span>
+          <h1 className="mb-3 text-balance text-on-photo max-w-[24ch] text-[clamp(1.375rem,6.2vw,2.25rem)] sm:text-[clamp(2.1rem,1.2vw+1.9rem,3.9rem)]">
+            <Link to={href} className="block hover:text-signal" tabIndex={active ? 0 : -1}>
+              {noticia.titulo}
+            </Link>
+          </h1>
+          {dek && <p className="mb-4 hidden max-w-[52ch] text-[1.0625rem] text-on-photo/82 sm:block">{dek}</p>}
+          <MetaRow className="mb-6 text-on-photo/62">
+            {minutes && <MetaItem icon={Clock}>{minutes} MIN DE LECTURA</MetaItem>}
+            {noticia.fecha_publicacion && (
+              <MetaItem icon={Calendar}>{formatShortDate(noticia.fecha_publicacion)}</MetaItem>
+            )}
+          </MetaRow>
+          <Cta
+            to={href}
+            variant="primary"
+            tabIndex={active ? 0 : -1}
+            className="w-max bg-[#f3f1eb] text-[#0a0a0a] hover:bg-signal hover:text-on-signal"
+          >
+            Leer noticia
+          </Cta>
+        </div>
       </div>
     </article>
   );
@@ -81,7 +81,8 @@ HeroSlide.propTypes = {
 };
 
 /**
- * Historia principal del home (DESIGN.md §9.5): carrusel de fotos a sangre +
+ * Historia principal del home (DESIGN.md §9.5): carrusel de fotos a todo el
+ * ancho, por debajo del header (`data-hero-bajo-header`, ver index.css) +
  * velo + overline/título/bajada/CTA sobre la foto. Con una sola historia se
  * comporta como el hero estático original (sin controles ni autoplay). Cada
  * foto solo se monta en el DOM cuando le toca ser la actual o la siguiente
@@ -146,55 +147,60 @@ function Hero({ slides }) {
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
       }}
-      className={`relative flex min-h-[440px] flex-col justify-end overflow-hidden border border-line
-        sm:min-h-[clamp(440px,66vh,660px)]
-        animate-[adt-hero-fade-up_700ms_var(--adt-ease-standard)_both]
-        before:absolute before:left-[-1px] before:top-[-1px] before:z-[3] before:h-[22px] before:w-[22px] before:border-l-2 before:border-t-2 before:border-signal before:content-['']
-        after:absolute after:bottom-[-1px] after:right-[-1px] after:z-[3] after:h-[22px] after:w-[22px] after:border-b-2 after:border-r-2 after:border-signal after:content-['']`}
+      data-hero-bajo-header=""
+      className="relative h-[clamp(560px,80svh,680px)] overflow-hidden bg-black sm:h-[clamp(600px,calc(100svh-90px),860px)]"
     >
       {slides.map((noticia, i) => (
         <HeroSlide key={noticia.id} noticia={noticia} active={i === index} primed={primed.has(i)} />
       ))}
 
+      {/* Velo superior: el logo y el menú se leen sobre cualquier foto. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-52 bg-gradient-to-b from-black/70 to-transparent"
+      />
+
       {/* Controles juntos abajo a la derecha: a media altura tapaban el titular. */}
       {count > 1 && (
-        <div className="absolute bottom-2.5 right-2.5 z-[4] flex items-center gap-2 max-[359px]:bottom-auto max-[359px]:top-2.5 sm:bottom-10 sm:right-8">
-          <button
-            type="button"
-            onClick={() => goTo(index - 1)}
-            aria-label="Historia anterior"
-            className="hidden h-9 w-9 items-center justify-center rounded-adt border border-white/25 bg-black/40 text-white backdrop-blur-sm transition-colors duration-[var(--adt-dur-fast)] hover:bg-black/70 sm:flex"
-          >
-            <ChevronLeft className="h-5 w-5" strokeWidth={2.5} />
-          </button>
-          <div role="tablist" aria-label="Seleccionar historia" className="flex items-center">
-            {slides.map((noticia, i) => (
-              <button
-                key={noticia.id}
-                type="button"
-                role="tab"
-                aria-selected={i === index}
-                aria-label={`Historia ${i + 1} de ${count}: ${noticia.titulo}`}
-                onClick={() => goTo(i)}
-                className="group flex h-6 min-w-6 items-center justify-center"
-              >
-                <span
-                  aria-hidden="true"
-                  className={`h-1.5 rounded-full transition-[width,background-color] duration-[var(--adt-dur-fast)] ${
-                    i === index ? "w-6 bg-[#f3f1eb]" : "w-1.5 bg-[#f3f1eb]/40 group-hover:bg-[#f3f1eb]/70"
-                  }`}
-                />
-              </button>
-            ))}
+        <div className="pointer-events-none absolute inset-x-0 bottom-[34px] z-[4] max-[359px]:bottom-2 sm:bottom-[52px]">
+          <div className="wrap flex items-center justify-end gap-2 *:pointer-events-auto">
+            <button
+              type="button"
+              onClick={() => goTo(index - 1)}
+              aria-label="Historia anterior"
+              className="hidden h-9 w-9 items-center justify-center rounded-adt border border-white/25 bg-black/40 text-white backdrop-blur-sm transition-colors duration-[var(--adt-dur-fast)] hover:bg-black/70 sm:flex"
+            >
+              <ChevronLeft className="h-5 w-5" strokeWidth={2.5} />
+            </button>
+            <div role="tablist" aria-label="Seleccionar historia" className="flex items-center">
+              {slides.map((noticia, i) => (
+                <button
+                  key={noticia.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === index}
+                  aria-label={`Historia ${i + 1} de ${count}: ${noticia.titulo}`}
+                  onClick={() => goTo(i)}
+                  className="group flex h-6 min-w-6 items-center justify-center"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`h-1.5 rounded-full transition-[width,background-color] duration-[var(--adt-dur-fast)] ${
+                      i === index ? "w-6 bg-[#f3f1eb]" : "w-1.5 bg-[#f3f1eb]/40 group-hover:bg-[#f3f1eb]/70"
+                    }`}
+                  />
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => goTo(index + 1)}
+              aria-label="Historia siguiente"
+              className="hidden h-9 w-9 items-center justify-center rounded-adt border border-white/25 bg-black/40 text-white backdrop-blur-sm transition-colors duration-[var(--adt-dur-fast)] hover:bg-black/70 sm:flex"
+            >
+              <ChevronRight className="h-5 w-5" strokeWidth={2.5} />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => goTo(index + 1)}
-            aria-label="Historia siguiente"
-            className="hidden h-9 w-9 items-center justify-center rounded-adt border border-white/25 bg-black/40 text-white backdrop-blur-sm transition-colors duration-[var(--adt-dur-fast)] hover:bg-black/70 sm:flex"
-          >
-            <ChevronRight className="h-5 w-5" strokeWidth={2.5} />
-          </button>
         </div>
       )}
     </div>
