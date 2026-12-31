@@ -1,6 +1,7 @@
 import PropTypes from "prop-types";
 import { cn } from "@/lib/utils";
 import Breadcrumbs from "../common/Breadcrumbs";
+import Foto from "../ui/Foto";
 import Tag from "../ui/Tag";
 
 /**
@@ -12,7 +13,7 @@ function DetailHero({ kicker, title, breadcrumbItems, imagen, imageAlt = "", dek
   return (
     <section className="relative flex min-h-[68vh] items-end overflow-hidden border-b border-line">
       {imagen && (
-        <img
+        <Foto
           src={imagen}
           alt={imageAlt}
           loading="eager"

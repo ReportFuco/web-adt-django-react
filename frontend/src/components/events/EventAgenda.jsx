@@ -60,7 +60,7 @@ export function NextEvent({ evento }) {
   return (
     <article className="grid items-center gap-6 min-[801px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[801px]:gap-12">
       <Link to={hrefOf(evento)} tabIndex={-1} aria-hidden="true" className="group block max-w-[560px] overflow-hidden">
-        <Media ratio="45" src={evento.imagen} priority />
+        <Media ratio="45" sizes="(max-width: 800px) 100vw, 560px" src={evento.imagen} priority />
       </Link>
       <div>
         <p className="titulo-afiche text-[clamp(4rem,12vw,10.5rem)] leading-[0.82]!">{aviso}</p>
@@ -161,7 +161,7 @@ export function PastEvents({ eventos }) {
         {eventos.map((evento) => (
           <li key={evento.id} className="border-t border-line">
             <Link to={hrefOf(evento)} className="group flex items-center gap-4 py-4">
-              <Media ratio="11" src={evento.imagen} className="w-20 shrink-0 grayscale group-hover:grayscale-0" />
+              <Media ratio="11" sizes="80px" src={evento.imagen} className="w-20 shrink-0 grayscale group-hover:grayscale-0" />
               <span className="min-w-0">
                 <span className="line-clamp-2 font-semibold leading-snug group-hover:underline group-hover:underline-offset-4">
                   {evento.nombre}

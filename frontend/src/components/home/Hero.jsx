@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Calendar, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import LinkGlyph from "../ui/LinkGlyph";
 import Cta from "../ui/Cta";
+import Foto from "../ui/Foto";
 import { MetaRow, MetaItem } from "../ui/MetaRow";
 import { formatShortDate } from "../../utils/formatDate";
 import { excerpt, readingTimeMinutes } from "../../utils/textExcerpt";
@@ -31,7 +32,7 @@ function HeroSlide({ noticia, active, primed }) {
       className="hero-slide relative h-full w-full shrink-0 snap-start snap-always"
     >
       {noticia.imagen && primed && (
-        <img
+        <Foto
           src={noticia.imagen}
           alt=""
           loading="eager"

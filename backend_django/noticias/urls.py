@@ -1,3 +1,4 @@
+from noticias.fotos import FotoLivianaView
 from noticias.views import *
 from rest_framework.routers import DefaultRouter
 from django.conf.urls.static import static
@@ -20,6 +21,7 @@ urlpatterns = [
     path('api/galeria/', GaleriaView.as_view(), name='galeria'),
     path('api/buscar/', BusquedaView.as_view(), name='buscar'),
     path('api/', include(router.urls)),
+    path('media/_v/<str:variante>/<path:ruta>.webp', FotoLivianaView.as_view(), name='foto-liviana'),
 ]
 
 if settings.DEBUG:

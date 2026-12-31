@@ -26,7 +26,7 @@ function HeroSupport({ items }) {
               index < 2 ? "flex" : "hidden"
             }`}
           >
-            <Media ratio="11" src={item.imagen} alt="" className="w-12 shrink-0 rounded-adt sm:w-16" />
+            <Media ratio="11" sizes="64px" src={item.imagen} alt="" className="w-12 shrink-0 rounded-adt sm:w-16" />
             <span className="min-w-0">
               <span className="block font-body text-[0.9375rem] font-semibold leading-snug group-hover:text-signal">
                 {item.titulo}

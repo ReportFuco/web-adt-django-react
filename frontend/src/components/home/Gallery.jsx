@@ -44,6 +44,8 @@ function Gallery({ fotos, mosaic = false }) {
             <Link to={buildHref ? buildHref(foto) : "#"} className={mosaic ? "block h-full" : undefined}>
               <Media
                 ratio="11"
+                forma={mosaic && MOSAIC_SPANS[index] === "col-span-2" ? "w" : "11"}
+                sizes={mosaic ? (MOSAIC_SPANS[index] ? "(max-width: 720px) 100vw, 50vw" : "(max-width: 720px) 50vw, 25vw") : "(max-width: 560px) 33vw, 17vw"}
                 src={foto.imagen}
                 alt={alt}
                 credit={foto.credito}

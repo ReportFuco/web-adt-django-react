@@ -1,5 +1,6 @@
 import PropTypes from "prop-types";
 import { cn } from "@/lib/utils";
+import Foto from "./Foto";
 import LinkGlyph from "./LinkGlyph";
 
 const RATIOS = {
@@ -26,13 +27,17 @@ function Media({
   creditPosition = "bottom",
   priority = false,
   zoom = false,
+  sizes,
+  forma,
   className,
 }) {
   return (
     <div className={cn("relative isolate overflow-hidden bg-surface", RATIOS[ratio], className)}>
       {src ? (
-        <img
+        <Foto
           src={src}
+          forma={forma ?? ratio}
+          sizes={sizes}
           alt={alt}
           loading={priority ? "eager" : "lazy"}
           decoding="async"
@@ -72,6 +77,8 @@ Media.propTypes = {
   creditPosition: PropTypes.oneOf(["top", "bottom"]),
   priority: PropTypes.bool,
   zoom: PropTypes.bool,
+  sizes: PropTypes.string,
+  forma: PropTypes.string,
   className: PropTypes.string,
 };
 

@@ -75,6 +75,7 @@ export function InterviewLead({ entrevista }) {
       className="group relative block overflow-hidden bg-black focus-visible:outline-offset-[-4px]!"
     >
       <Media
+        forma="portada"
         src={entrevista.imagen_portada}
         credit={entrevista.credito_foto_portada}
         creditPosition="top"
@@ -113,6 +114,7 @@ function InterviewWall({ entrevistas }) {
               className="mov-afiche group relative block overflow-hidden focus-visible:outline-offset-[-4px]!"
             >
               <Media
+                forma="portada"
                 src={entrevista.imagen_portada}
                 credit={entrevista.credito_foto_portada}
                 creditPosition="top"

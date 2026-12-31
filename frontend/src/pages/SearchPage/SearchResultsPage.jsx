@@ -101,7 +101,7 @@ function SearchResultsPage() {
                   to={buildHref(item)}
                   className="group grid grid-cols-[96px_1fr] items-center gap-4 border-b border-line py-4 first:border-t"
                 >
-                  <Media ratio="43" src={item.imagen} alt="" />
+                  <Media ratio="43" sizes="(max-width: 640px) 40vw, 320px" src={item.imagen} alt="" />
                   <span className="min-w-0">
                     <span className="block font-body text-lg font-bold leading-snug group-hover:text-signal">
                       {item.titulo}

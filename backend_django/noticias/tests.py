@@ -1,3 +1,9 @@
+import tempfile
+from io import BytesIO
+from pathlib import Path
+from urllib.parse import quote
+
+from PIL import Image
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -133,3 +139,41 @@ class ContactoNotificationTests(TestCase):
 
         self.assertTrue(enviada)
         self.assertEqual(mock_post.call_args.kwargs['timeout'], 2.5)
+
+
+class FotoLivianaTests(TestCase):
+    def setUp(self):
+        self.carpeta = tempfile.TemporaryDirectory()
+        self.addCleanup(self.carpeta.cleanup)
+        ajustes = override_settings(MEDIA_ROOT=self.carpeta.name)
+        ajustes.enable()
+        self.addCleanup(ajustes.disable)
+        self.raiz = Path(self.carpeta.name)
+        for nombre, medida in (('noticias/ancha ñ.jpg', (1200, 800)), ('eventos/chica.webp', (200, 250)), ('anuncios/a.webp', (900, 900))):
+            (self.raiz / nombre).parent.mkdir(exist_ok=True)
+            Image.new('RGB', medida, 'red').save(self.raiz / nombre)
+        (self.raiz / 'noticias/rota.webp').write_bytes(b'no es una foto')
+
+    def pedir(self, ruta):
+        respuesta = self.client.get(f'/media/_v/{quote(ruta)}')
+        contenido = b''.join(respuesta.streaming_content) if respuesta.streaming else b''
+        return respuesta, contenido
+
+    def test_recorta_los_costados_conserva_el_alto_y_guarda(self):
+        respuesta, contenido = self.pedir('45-800/noticias/ancha ñ.jpg.webp')
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(respuesta['Content-Type'], 'image/webp')
+        self.assertEqual(Image.open(BytesIO(contenido)).size, (640, 800))
+        self.assertTrue((self.raiz / '_v/45-800/noticias/ancha ñ.jpg.webp').is_file())
+        self.assertEqual(list(self.raiz.rglob('*.tmp')), [])
+
+    def test_no_agranda(self):
+        _, contenido = self.pedir('45-400/eventos/chica.webp.webp')
+        self.assertEqual(Image.open(BytesIO(contenido)).size, (200, 250))
+
+    def test_rechaza_lo_que_no_corresponde(self):
+        for ruta in ('45-999/eventos/chica.webp.webp', '45-400/anuncios/a.webp.webp', '45-400/noticias/no.webp.webp',
+                     '45-400/noticias/rota.webp.webp', '45-400/noticias/../../settings.py.webp',
+                     '45-400/noticias/../anuncios/a.webp.webp'):
+            with self.subTest(ruta=ruta):
+                self.assertEqual(self.pedir(ruta)[0].status_code, 404)
