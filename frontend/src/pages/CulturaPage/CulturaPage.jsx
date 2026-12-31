@@ -49,7 +49,7 @@ function CulturaPage() {
       />
 
       <section className="wrap py-16">
-        <SectionHead kicker="Escena" title="Cultura" />
+        <SectionHead as="h1" kicker="Escena" title="Cultura" />
 
         {isPending ? (
           <GallerySkeleton />

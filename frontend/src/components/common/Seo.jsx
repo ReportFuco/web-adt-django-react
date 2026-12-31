@@ -41,6 +41,7 @@ export default function Seo({
   canonical,
   type = "website",
   schema,
+  noindex = false,
 }) {
   useEffect(() => {
     const resolvedTitle = title || DEFAULTS.title;
@@ -56,12 +57,16 @@ export default function Seo({
     });
     upsertMeta('meta[name="robots"]', {
       name: "robots",
-      content: "index, follow",
+      content: noindex ? "noindex, follow" : "index, follow, max-image-preview:large",
     });
-    upsertLink('link[rel="canonical"]', {
-      rel: "canonical",
-      href: resolvedCanonical,
-    });
+    if (noindex) {
+      document.head.querySelector('link[rel="canonical"]')?.remove();
+    } else {
+      upsertLink('link[rel="canonical"]', {
+        rel: "canonical",
+        href: resolvedCanonical,
+      });
+    }
 
     upsertMeta('meta[property="og:type"]', {
       property: "og:type",
@@ -125,7 +130,7 @@ export default function Seo({
       const currentSchema = document.getElementById(schemaId);
       if (currentSchema) currentSchema.remove();
     };
-  }, [title, description, image, canonical, type, schema]);
+  }, [title, description, image, canonical, type, schema, noindex]);
 
   return null;
 }
@@ -135,6 +140,7 @@ Seo.propTypes = {
   description: PropTypes.string,
   image: PropTypes.string,
   canonical: PropTypes.string,
+  noindex: PropTypes.bool,
   type: PropTypes.string,
   schema: PropTypes.oneOfType([PropTypes.object, PropTypes.array]),
 };

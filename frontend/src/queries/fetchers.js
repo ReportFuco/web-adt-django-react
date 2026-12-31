@@ -5,7 +5,6 @@ import {
   getNoticias,
   getNoticia,
   getEvents,
-  getEventBySlug,
   getInterview,
   getComments,
   getTags,
@@ -30,13 +29,11 @@ export const fetchBusqueda = async (q, params) => unwrapList(await getBusqueda(q
 // getNoticia ya lanza (axios.get crudo con withCredentials).
 export const fetchNoticia = async (slug) => getNoticia(slug);
 
-// getEventBySlug devuelve la respuesta axios completa (o undefined si falló y
-// tragó el error): normalizamos aquí para lanzar y devolver solo los datos.
+// axios directo, para que lance: así se distingue un 404 de una falla.
 export const fetchEvento = async (slug) => {
-  const response = await getEventBySlug(slug);
-  if (!response) {
-    throw new Error(`No se pudo obtener el evento "${slug}"`);
-  }
+  const response = await axios.get(`${API_BASE_URL}eventos/${slug}/`, {
+    withCredentials: true,
+  });
   return response.data;
 };
 

@@ -14,6 +14,8 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from seo.paginas import seo_entrevista, seo_evento, seo_noticia
+
 from .models import *
 from .serializers import *
 from .utils import enviar_whatsapp_contacto
@@ -51,7 +53,7 @@ class NoticiaViewSet(viewsets.ModelViewSet):
         Noticia.objects.filter(pk=instance.pk).update(vistas=F('vistas') + 1)
         instance.refresh_from_db(fields=['vistas'])
         serializer = self.get_serializer(instance)
-        return Response(serializer.data)
+        return Response({**serializer.data, 'seo': seo_noticia(instance)})
 
     def perform_create(self, serializer):
         serializer.save()
@@ -109,7 +111,7 @@ class EventoViewSet(viewsets.ModelViewSet):
         Evento.objects.filter(pk=instance.pk).update(vistas=F('vistas') + 1)
         instance.refresh_from_db(fields=['vistas'])
         serializer = self.get_serializer(instance)
-        return Response(serializer.data)
+        return Response({**serializer.data, 'seo': seo_evento(instance)})
 
     def perform_create(self, serializer):
         serializer.save()
@@ -151,7 +153,7 @@ class EntrevistaViewSet(viewsets.ModelViewSet):
         Entrevista.objects.filter(pk=instance.pk).update(vistas=F('vistas') + 1)
         instance.refresh_from_db(fields=['vistas'])
         serializer = self.get_serializer(instance)
-        return Response(serializer.data)
+        return Response({**serializer.data, 'seo': seo_entrevista(instance)})
 
 class AnuncioViewSet(viewsets.ModelViewSet):
     queryset = Anuncio.objects.all().order_by('orden', '-id')

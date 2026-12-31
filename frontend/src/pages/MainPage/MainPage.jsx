@@ -82,6 +82,8 @@ function MainPage() {
         }}
       />
 
+      <h1 className="sr-only">Adictos al Techno: noticias, eventos y cultura electrónica</h1>
+
       {heroNews.loading ? (
         <section aria-labelledby="hero-heading">
           <h2 className="sr-only" id="hero-heading">

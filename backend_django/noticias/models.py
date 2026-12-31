@@ -59,6 +59,14 @@ class Comentario(models.Model):
         return self.contenido
 
 class Evento(ImagenOptimizadaMixin, models.Model):
+    PROGRAMADO = 'programado'
+    SITUACION_CHOICES = [
+        (PROGRAMADO, 'Programado'),
+        ('cancelado', 'Cancelado'),
+        ('aplazado', 'Aplazado sin fecha nueva'),
+        ('reprogramado', 'Reprogramado'),
+    ]
+
     nombre = models.CharField(max_length=255)
     descripcion = models.TextField()
     slug = models.SlugField(max_length=200, unique=True, blank=True, null=True)
@@ -67,7 +75,19 @@ class Evento(ImagenOptimizadaMixin, models.Model):
     lugar = models.CharField(max_length=255)
     imagen = models.ImageField(upload_to='eventos/', blank=True, null=True)
     direccion = models.CharField(max_length=100, null=True)
+    ciudad = models.CharField(max_length=80, blank=True, default='', db_default='', help_text='Ej. "Santiago".')
+    pais = models.CharField(
+        'país', max_length=2, blank=True, default='', db_default='',
+        help_text='Código de dos letras: CL, AR, ES…',
+    )
     organizacion = models.CharField(max_length=50, null=True)
+    artistas = models.CharField(
+        max_length=500, blank=True, default='', db_default='', help_text='Nombres separados por coma.',
+    )
+    situacion = models.CharField(
+        'situación', max_length=12, choices=SITUACION_CHOICES, default=PROGRAMADO, db_default=PROGRAMADO,
+        help_text='Si se cancela o cambia de fecha, márcalo aquí en vez de borrar el evento.',
+    )
     tags = models.ManyToManyField(Tag, blank=True)
     vistas = models.PositiveIntegerField(default=0)
 
@@ -87,6 +107,7 @@ class Evento(ImagenOptimizadaMixin, models.Model):
 class FechaEvento(models.Model):
     evento = models.ForeignKey(Evento, on_delete=models.CASCADE, related_name='fechas')
     fecha = models.DateField()
+    hora = models.TimeField(blank=True, null=True, help_text='Hora de inicio, en la hora local del evento.')
 
     class Meta:
         ordering = ['fecha', 'id']

@@ -14,9 +14,11 @@ import SectionHead from "../../components/ui/SectionHead";
 import { MetaRow, MetaItem } from "../../components/ui/MetaRow";
 import Maps from "../../components/features/Maps";
 import Seo from "../../components/common/Seo";
+import NotFoundPage from "../NotFoundPage/NotFoundPage";
 import { sanitizeHTML } from "../../utils/htmlSanitizer";
-import { formatEventDateRange, formatFullEventDate, getEventDateItems } from "../../utils/eventDates";
-import { excerpt } from "../../utils/textExcerpt";
+import { formatEventDateRange, formatEventTime, formatFullEventDate, getEventDateItems } from "../../utils/eventDates";
+
+const SITUACIONES = { cancelado: "Cancelado", aplazado: "Aplazado", reprogramado: "Reprogramado" };
 
 function EventsDetailPage() {
   const { slug } = useParams();
@@ -39,50 +41,17 @@ function EventsDetailPage() {
 
   const cleanContent = evento ? sanitizeHTML(evento.descripcion) : "";
 
+  if (eventoQuery.error?.response?.status === 404) return <NotFoundPage />;
   if (loadError) return <ErrorState className="my-24" description="No se pudo cargar el evento." />;
   if (!evento) return <DetailPageSkeleton type="evento" />;
 
-  const eventDescription = excerpt(evento.descripcion || "", 160);
-  const eventUrl = `https://adictosaltechno.com/eventos/${evento.id}/${slug}`;
   const eventDates = getEventDateItems(evento);
-  const primaryDate = eventDates[0]?.fecha || evento.fecha_hora;
   const dateSummary = formatEventDateRange(eventDates);
   const relacionados = eventos.filter((item) => item.id !== evento.id).slice(0, 4);
 
   return (
     <>
-      <Seo
-        title={`${evento.nombre} | Evento techno | Adictos al Techno`}
-        description={eventDescription || `Detalles del evento techno ${evento.nombre} en Adictos al Techno.`}
-        canonical={eventUrl}
-        image={evento.imagen}
-        type="article"
-        schema={[
-          {
-            "@context": "https://schema.org",
-            "@type": "Event",
-            name: evento.nombre,
-            description: eventDescription || evento.nombre,
-            startDate: primaryDate,
-            eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-            eventStatus: "https://schema.org/EventScheduled",
-            image: evento.imagen ? [evento.imagen] : undefined,
-            url: eventUrl,
-            location: { "@type": "Place", name: evento.lugar, address: evento.direccion || evento.lugar },
-            organizer: evento.organizacion ? { "@type": "Organization", name: evento.organizacion } : undefined,
-            keywords: Array.isArray(evento.tags) ? evento.tags.map((tag) => tag.nombre ?? tag).join(", ") : "eventos techno, música electrónica",
-          },
-          {
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Inicio", item: "https://adictosaltechno.com/" },
-              { "@type": "ListItem", position: 2, name: "Eventos", item: "https://adictosaltechno.com/eventos" },
-              { "@type": "ListItem", position: 3, name: evento.nombre, item: eventUrl },
-            ],
-          },
-        ]}
-      />
+      <Seo {...evento.seo} />
 
       <DetailHero
         kicker="Eventos"
@@ -92,6 +61,7 @@ function EventsDetailPage() {
         imageAlt={evento.nombre}
         meta={
           <MetaRow className="text-on-photo/70">
+            {SITUACIONES[evento.situacion] && <MetaItem>{SITUACIONES[evento.situacion]}</MetaItem>}
             <MetaItem icon={MapPin}>{evento.lugar}</MetaItem>
             {dateSummary && <MetaItem icon={Calendar}>{dateSummary}</MetaItem>}
           </MetaRow>
@@ -114,7 +84,7 @@ function EventsDetailPage() {
                 <div className="flex flex-col gap-3">
                   {eventDates.map((dateItem, index) => (
                     <p key={dateItem.id ?? dateItem.fecha ?? index} className="font-body text-lg font-semibold normal-case">
-                      {formatFullEventDate(dateItem.fecha)}
+                      {[formatFullEventDate(dateItem.fecha), formatEventTime(dateItem.hora)].filter(Boolean).join(" · ")}
                     </p>
                   ))}
                 </div>

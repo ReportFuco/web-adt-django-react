@@ -12,6 +12,7 @@ export function getEventDateItems(event) {
     ? event.fechas.map((dateItem) => ({
         id: dateItem.id,
         fecha: dateItem.fecha,
+        hora: dateItem.hora,
       }))
     : event?.fecha_hora
       ? [{ id: "legacy", fecha: event.fecha_hora }]
@@ -25,6 +26,11 @@ export function getEventDateItems(event) {
       return date && !Number.isNaN(date.getTime());
     })
     .sort((a, b) => getLocalDate(a.fecha) - getLocalDate(b.fecha));
+}
+
+/** "23:00:00" -> "23:00 h"; vacío si el evento no tiene hora. */
+export function formatEventTime(hora) {
+  return hora ? `${hora.slice(0, 5)} h` : "";
 }
 
 function joinNatural(parts) {

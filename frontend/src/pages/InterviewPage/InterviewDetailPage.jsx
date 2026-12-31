@@ -13,9 +13,9 @@ import InterviewGridSkeleton from "../../components/content/InterviewGridSkeleto
 import SectionHead from "../../components/ui/SectionHead";
 import { MetaRow, MetaItem } from "../../components/ui/MetaRow";
 import Seo from "../../components/common/Seo";
+import NotFoundPage from "../NotFoundPage/NotFoundPage";
 import { sanitizeHTML } from "../../utils/htmlSanitizer";
 import { formatShortDate } from "../../utils/formatDate";
-import { excerpt } from "../../utils/textExcerpt";
 
 function InterviewDetailPage() {
   const { slug } = useParams();
@@ -38,49 +38,15 @@ function InterviewDetailPage() {
 
   const cleanContent = interview?.contenido ? sanitizeHTML(interview.contenido) : "";
 
+  if (interviewQuery.error?.response?.status === 404) return <NotFoundPage />;
   if (loadError) return <ErrorState className="my-24" description="No se pudo cargar la entrevista." />;
   if (!interview) return <DetailPageSkeleton type="entrevista" />;
 
-  const interviewDescription = excerpt(interview.cita_destacada || interview.contenido || "", 160);
-  const interviewUrl = `https://adictosaltechno.com/entrevistas/${slug}`;
   const relacionadas = interviews.filter((item) => item.id !== interview.id).slice(0, 3);
 
   return (
     <>
-      <Seo
-        title={`${interview.artista} | Entrevista techno | Adictos al Techno`}
-        description={interviewDescription || `Entrevista a ${interview.artista} en Adictos al Techno.`}
-        canonical={interviewUrl}
-        image={interview.imagen_portada}
-        type="article"
-        schema={[
-          {
-            "@context": "https://schema.org",
-            "@type": "Article",
-            headline: interview.artista,
-            description: interviewDescription || interview.artista,
-            image: interview.imagen_portada ? [interview.imagen_portada] : undefined,
-            datePublished: interview.fecha_publicacion,
-            author: interview.periodista ? [{ "@type": "Person", name: interview.periodista }] : undefined,
-            mainEntityOfPage: interviewUrl,
-            keywords: Array.isArray(interview.tags) ? interview.tags.map((tag) => tag.nombre ?? tag).join(", ") : "entrevista techno, música electrónica",
-            publisher: {
-              "@type": "Organization",
-              name: "Adictos al Techno",
-              logo: { "@type": "ImageObject", url: "https://adictosaltechno.com/logo-social.jpg" },
-            },
-          },
-          {
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Inicio", item: "https://adictosaltechno.com/" },
-              { "@type": "ListItem", position: 2, name: "Entrevistas", item: "https://adictosaltechno.com/entrevistas" },
-              { "@type": "ListItem", position: 3, name: interview.artista, item: interviewUrl },
-            ],
-          },
-        ]}
-      />
+      <Seo {...interview.seo} />
 
       <DetailHero
         kicker="Entrevistas"

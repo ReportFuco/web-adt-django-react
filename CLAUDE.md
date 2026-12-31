@@ -64,7 +64,7 @@ Requires a running PostgreSQL instance and a Redis instance at `127.0.0.1:6379` 
 ```bash
 pnpm install
 pnpm run dev       # dev server at http://localhost:5173/
-pnpm run build     # runs scripts/generate-sitemap.mjs, then vite build
+pnpm run build     # vite build
 pnpm run lint      # ESLint
 pnpm run preview   # preview production build
 ```
@@ -105,7 +105,7 @@ Each Django app follows the same DRF pattern: `models.py` → `serializers.py` �
 - **Theming**: a dark/light theme toggle lives directly in `App.jsx` (`ThemeToggle`), storing the choice in `localStorage["adt-theme"]` and setting `document.documentElement.dataset.theme`; components should read the theme via that data attribute / Tailwind dark-mode classes, not local component state.
 - **Pages** are grouped by feature under `src/pages/{NewsPage,EventsPage,InterviewPage,LoginPage,store}/`. `src/components/` splits into `common/` (shared UI incl. `Seo.jsx`, `Breadcrumbs.jsx`, `AdBanner.jsx`, `NoticiasCarousel.jsx`), `layout/` (Header/Footer/CartDropdown), `features/` (Comments, Maps, store-specific cards/filters), and `magicui/` (animation/effect components).
 - **Sanitization**: HTML from TinyMCE-authored content (noticias/entrevistas) is passed through `src/utils/htmlSanitizer.js` (DOMPurify) before rendering — keep using this wrapper for any new backend-authored HTML rather than injecting raw HTML directly.
-- **SEO**: `frontend/scripts/generate-sitemap.mjs` runs as a pre-build step (see `npm run build`) to generate a sitemap; `src/components/common/Seo.jsx` handles per-page meta tags.
+- **SEO**: `backend_django/seo/` is the single source of titles, descriptions and JSON-LD. nginx (`docs/nginx/adictosaltechno.com.conf`) sends every URL that is not a file in `dist` to Django under `/_web`, which returns `dist/index.html` with that page's head and text; it also serves the live `/sitemap.xml`, real 404s and 301s to the right URL. Detail endpoints return the same data in `seo`, applied by `src/components/common/Seo.jsx`. A new public route in `App.jsx` must also be added to `seo/paginas.py` (`FIJAS`) or `seo/vistas.py` (`PRIVADAS`), otherwise it answers 404.
 
 ## MCP para administradores
 

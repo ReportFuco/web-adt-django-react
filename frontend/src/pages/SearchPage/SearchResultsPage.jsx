@@ -60,11 +60,11 @@ function SearchResultsPage() {
       <Seo
         title={query ? `Buscar "${query}" | Adictos al Techno` : "Buscar | Adictos al Techno"}
         description="Busca noticias, eventos y entrevistas de techno y cultura electrónica."
-        canonical="https://adictosaltechno.com/buscar"
+        noindex
       />
 
       <section className="wrap py-16">
-        <SectionHead kicker="Buscar" title={query ? `Resultados para "${query}"` : "Buscar"} />
+        <SectionHead as="h1" kicker="Buscar" title={query ? `Resultados para "${query}"` : "Buscar"} />
 
         <form role="search" onSubmit={handleSubmit} className="mb-10 flex max-w-lg gap-2">
           <label htmlFor="search-page-input" className="sr-only">

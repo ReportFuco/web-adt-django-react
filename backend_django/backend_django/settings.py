@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     'noticias',
     'users',
     'redaccion',
+    'seo',
     'oauth2_provider',
     'rest_framework',
     'corsheaders',
@@ -271,6 +272,8 @@ DEFAULT_FROM_EMAIL = 'noreply@adictosaltechno.com'
 
 
 FRONTEND_URL = config('FRONTEND_URL', default='https://adictosaltechno.com')
+# HTML de Vite que la app `seo` completa con los datos de cada página
+FRONTEND_INDEX = BASE_DIR.parent / 'frontend' / 'dist' / 'index.html'
 
 # Servidor MCP para administradores (app `redaccion`)
 API_PUBLIC_URL = config('API_PUBLIC_URL', default='https://api.adictosaltechno.com').rstrip('/')

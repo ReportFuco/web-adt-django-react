@@ -1,5 +1,5 @@
 import { Suspense, useEffect, lazy } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import { AuthProvider } from "./context/AuthContext";
@@ -33,6 +33,7 @@ const SearchResultsPage = lazyWithProgress(() => import("./pages/SearchPage/Sear
 const PoliticaEditorialPage = lazyWithProgress(() => import("./pages/LegalPage/PoliticaEditorialPage"));
 const CreditosFotograficosPage = lazyWithProgress(() => import("./pages/LegalPage/CreditosFotograficosPage"));
 const PoliticaDePrivacidadPage = lazyWithProgress(() => import("./pages/LegalPage/PoliticaDePrivacidadPage"));
+const NotFoundPage = lazyWithProgress(() => import("./pages/NotFoundPage/NotFoundPage"));
 // Harness de componentes de Fase 2 (docs/rediseño/PLAN.md) — solo dev, nunca en producción.
 const ComponentKit = import.meta.env.DEV ? lazyWithProgress(() => import("./dev/ComponentKit")) : null;
 
@@ -71,8 +72,8 @@ function App() {
                 <Route path="/forgot-password" element={<ForgotPassword />} />
                 <Route path="/reset-password/:uidb64/:token" element={<ResetPassword />} />
                 {import.meta.env.DEV && <Route path="/__kit" element={<ComponentKit />} />}
+                <Route path="*" element={<NotFoundPage />} />
               </Route>
-              <Route path="*" element={<Navigate to="/" />} />
             </Routes>
           </Suspense>
           {ReactQueryDevtools && (

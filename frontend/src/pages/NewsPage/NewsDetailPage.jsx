@@ -20,8 +20,8 @@ import SectionHead from "../../components/ui/SectionHead";
 import { MetaRow, MetaItem } from "../../components/ui/MetaRow";
 import { sanitizeHTML } from "../../utils/htmlSanitizer";
 import { formatShortDate } from "../../utils/formatDate";
-import { excerpt } from "../../utils/textExcerpt";
 import Seo from "../../components/common/Seo";
+import NotFoundPage from "../NotFoundPage/NotFoundPage";
 
 function NewsDetailPage() {
   const { token } = useAuth();
@@ -102,49 +102,15 @@ function NewsDetailPage() {
     document.body.appendChild(script);
   }, [cleanContent]);
 
+  if (noticiaQuery.error?.response?.status === 404) return <NotFoundPage />;
   if (loadError) return <ErrorState className="my-24" description="No se pudo cargar la noticia." />;
   if (!noticia) return <DetailPageSkeleton type="noticia" />;
 
-  const noticiaDescription = excerpt(noticia.subtitulo || noticia.contenido || "", 160);
-  const noticiaUrl = `https://adictosaltechno.com/noticias/${id}/${slug}`;
   const relacionadas = noticias.filter((item) => item.id !== noticia.id).slice(0, 4);
 
   return (
     <>
-      <Seo
-        title={`${noticia.titulo} | Noticias de techno | Adictos al Techno`}
-        description={noticiaDescription || "Lee la noticia completa en Adictos al Techno."}
-        canonical={noticiaUrl}
-        image={noticia.imagen}
-        type="article"
-        schema={[
-          {
-            "@context": "https://schema.org",
-            "@type": "NewsArticle",
-            headline: noticia.titulo,
-            description: noticiaDescription || noticia.titulo,
-            image: noticia.imagen ? [noticia.imagen] : undefined,
-            datePublished: noticia.fecha_publicacion,
-            author: noticia.autor_username ? [{ "@type": "Person", name: noticia.autor_username }] : undefined,
-            mainEntityOfPage: noticiaUrl,
-            keywords: Array.isArray(noticia.tags) ? noticia.tags.map((tag) => tag.nombre ?? tag).join(", ") : "techno, música electrónica",
-            publisher: {
-              "@type": "Organization",
-              name: "Adictos al Techno",
-              logo: { "@type": "ImageObject", url: "https://adictosaltechno.com/logo-social.jpg" },
-            },
-          },
-          {
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Inicio", item: "https://adictosaltechno.com/" },
-              { "@type": "ListItem", position: 2, name: "Noticias", item: "https://adictosaltechno.com/noticias" },
-              { "@type": "ListItem", position: 3, name: noticia.titulo, item: noticiaUrl },
-            ],
-          },
-        ]}
-      />
+      <Seo {...noticia.seo} />
 
       <DetailHero
         kicker="Noticias"

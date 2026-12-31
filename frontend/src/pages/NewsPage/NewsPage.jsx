@@ -58,7 +58,7 @@ function NewsPage() {
       />
 
       <section className="wrap py-16">
-        <SectionHead kicker="Noticias" title="Últimas noticias de techno" />
+        <SectionHead as="h1" kicker="Noticias" title="Últimas noticias de techno" />
         <TagFilterRow
           tags={tags}
           activeTag={tag}

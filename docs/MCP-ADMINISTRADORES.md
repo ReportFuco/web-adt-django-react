@@ -28,4 +28,4 @@ página de inmediato. Todo queda en el panel, en «Registros de IA», con el con
 - Registros: `journalctl -u adt-mcp`. Apagar solo el MCP: `systemctl disable --now adt-mcp`.
 - Quitar el acceso a alguien: desmarcar «staff» o «activo» en su usuario; rige desde la siguiente llamada.
 - Las noticias creadas por la API o el panel siguen naciendo publicadas; por MCP nacen como borrador.
-- El sitemap se genera al compilar el frontend, así que una noticia nueva entra en la siguiente compilación.
+- El sitemap se arma en el momento: una noticia entra apenas se publica y sale al despublicarla.

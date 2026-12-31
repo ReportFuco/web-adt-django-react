@@ -47,11 +47,11 @@ function HeroSlide({ noticia, active, primed }) {
             <LinkGlyph size={15} />
             Historia destacada
           </span>
-          <h1 className="mb-3 text-balance text-on-photo max-w-[24ch] text-[clamp(1.375rem,6.2vw,2.25rem)] sm:text-[clamp(2.1rem,1.2vw+1.9rem,3.9rem)]">
+          <h2 className="mb-3 text-balance text-on-photo max-w-[24ch] text-[clamp(1.375rem,6.2vw,2.25rem)] sm:text-[clamp(2.1rem,1.2vw+1.9rem,3.9rem)]">
             <Link to={href} className="block hover:text-signal" tabIndex={active ? 0 : -1}>
               {noticia.titulo}
             </Link>
-          </h1>
+          </h2>
           {dek && <p className="mb-4 hidden max-w-[52ch] text-[1.0625rem] text-on-photo/82 sm:block">{dek}</p>}
           <MetaRow className="mb-6 text-on-photo/62">
             {minutes && <MetaItem icon={Clock}>{minutes} MIN DE LECTURA</MetaItem>}

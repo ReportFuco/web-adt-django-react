@@ -58,7 +58,7 @@ function InterviewPage() {
       />
 
       <section className="wrap py-16">
-        <SectionHead kicker="Entrevistas" title="Voces de la escena" />
+        <SectionHead as="h1" kicker="Entrevistas" title="Voces de la escena" />
         <TagFilterRow
           tags={tags}
           activeTag={tag}

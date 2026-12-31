@@ -102,7 +102,7 @@ class FotoEventoInline(FotoAdminInlineMixin, admin.TabularInline):
 
 class FechaEventoInline(admin.TabularInline):
     model = FechaEvento
-    fields = ('fecha',)
+    fields = ('fecha', 'hora')
     extra = 1
 
 
@@ -144,7 +144,7 @@ class NoticiaAdmin(admin.ModelAdmin):
 class EventoAdmin(admin.ModelAdmin):
     form = EventoAdminForm
     inlines = [FechaEventoInline, FotoEventoInline]
-    list_display = ["id", "nombre", "lugar", "destacado", "vistas", "mostrar_tags", "fecha_principal"]
+    list_display = ["id", "nombre", "lugar", "situacion", "destacado", "vistas", "mostrar_tags", "fecha_principal"]
     prepopulated_fields = {"slug": ("nombre",)}
     list_filter = ("destacado", "tags", "fechas__fecha", "lugar")
     search_fields = ["nombre", "descripcion", "lugar", "organizacion", "tags__nombre"]

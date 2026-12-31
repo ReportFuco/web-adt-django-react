@@ -65,7 +65,7 @@ function EventsPage() {
       />
 
       <section className="wrap py-16">
-        <SectionHead kicker="Eventos" title="Calendario de eventos" />
+        <SectionHead as="h1" kicker="Eventos" title="Calendario de eventos" />
         <TagFilterRow
           tags={tags}
           activeTag={tag}

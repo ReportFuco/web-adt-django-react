@@ -9,6 +9,7 @@ urlpatterns = [
     path('api/', include('users.urls')),
     path('', include('noticias.urls')),
     path('', include('redaccion.urls')),
+    path('', include('seo.urls')),
 ]
 
 

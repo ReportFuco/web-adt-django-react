@@ -6,16 +6,16 @@ import Kicker from "./Kicker";
 
 /**
  * Encabezado de sección: kicker + título a la izquierda, link "Ver todas"
- * a la derecha (DESIGN.md §9.3).
+ * a la derecha (DESIGN.md §9.3). `as="h1"` cuando es el título de la página.
  */
-function SectionHead({ kicker, title, headingId, linkTo, linkLabel, className }) {
+function SectionHead({ kicker, title, headingId, linkTo, linkLabel, className, as: As = "h2" }) {
   return (
     <div className={cn("mb-8 flex flex-wrap items-end justify-between gap-6", className)}>
       <div className="mov-titulo">
         <Kicker>{kicker}</Kicker>
-        <h2 id={headingId} className="text-[clamp(1.75rem,3vw,2.75rem)]">
+        <As id={headingId} className="text-[clamp(1.75rem,3vw,2.75rem)]">
           {title}
-        </h2>
+        </As>
       </div>
       {linkTo && (
         <Link
@@ -40,6 +40,7 @@ SectionHead.propTypes = {
   linkTo: PropTypes.string,
   linkLabel: PropTypes.node,
   className: PropTypes.string,
+  as: PropTypes.elementType,
 };
 
 export default SectionHead;

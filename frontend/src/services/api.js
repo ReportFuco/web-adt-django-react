@@ -326,10 +326,3 @@ export const getRedesSociales = async (params = {}) => {
   }
 };
 
-export const getEventBySlug = async (slug) => {
-  try {
-    return await api.get(`eventos/${slug}`);
-  } catch (error) {
-    console.error("Error al obtener el evento", error);
-  }
-};

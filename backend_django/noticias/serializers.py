@@ -51,7 +51,7 @@ class FotoEventoSerializer(FotoBaseSerializer):
 class FechaEventoSerializer(serializers.ModelSerializer):
     class Meta:
         model = FechaEvento
-        fields = ['id', 'fecha']
+        fields = ['id', 'fecha', 'hora']
         read_only_fields = ['id']
 
 
