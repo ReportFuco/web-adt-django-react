@@ -6,6 +6,8 @@ import { Link } from "react-router-dom";
 import { API_BASE_URL } from "../../config/api";
 import AuthLayout from "./AuthLayout";
 import AuthField from "./AuthField";
+import { BOTON_CUENTA, ENLACE_CUENTA } from "./estilos";
+import { leerErrorCuenta } from "../../utils/erroresCuenta";
 import Cta from "../../components/ui/Cta";
 
 export default function ForgotPassword() {
@@ -19,9 +21,9 @@ export default function ForgotPassword() {
     setLoading(true);
     try {
       await axios.post(`${API_BASE_URL}password-reset/`, { email });
-      setMessage({ type: "success", text: "Te hemos enviado un correo para restablecer tu contraseña." });
+      setMessage({ type: "success", text: "Si ese correo tiene una cuenta, te llegará un enlace. Revisa también el spam." });
     } catch (error) {
-      setMessage({ type: "error", text: error.response?.data?.error || "Intenta de nuevo." });
+      setMessage({ type: "error", text: leerErrorCuenta(error.response?.data).general });
     } finally {
       setLoading(false);
     }
@@ -29,29 +31,29 @@ export default function ForgotPassword() {
 
   return (
     <AuthLayout
-      title="Recuperar contraseña"
+      title="Recupera tu clave"
+      lead="Escribe el correo de tu cuenta y te mandamos un enlace para crear una contraseña nueva."
+      aviso={message}
       footer={
-        <Link to="/login" className="hover:text-signal">
-          Volver al login
+        <Link to="/login" className={ENLACE_CUENTA}>
+          Volver a iniciar sesión
         </Link>
       }
     >
-      {message && (
-        <p className={`mb-4 text-center text-sm ${message.type === "success" ? "text-signal" : "text-red-400"}`}>
-          {message.text}
-        </p>
-      )}
-
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <AuthField
           icon={Mail}
           type="email"
-          placeholder="Correo electrónico"
+          label="Correo electrónico"
+          name="email"
+          autoComplete="email"
+          enterKeyHint="send"
+          required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
-        <Cta type="submit" variant="primary" disabled={loading} className="mt-2 w-full justify-center disabled:opacity-60">
-          {loading ? "Enviando…" : "Enviar correo de recuperación"}
+        <Cta type="submit" disabled={loading} className={BOTON_CUENTA}>
+          {loading ? "Enviando…" : "Enviar enlace"}
         </Cta>
       </form>
     </AuthLayout>

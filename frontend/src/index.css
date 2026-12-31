@@ -300,6 +300,70 @@ body::selection {
   }
 }
 
+/* DESIGN §9.10 — páginas de cuenta (LoginPage/AuthLayout.jsx). Siempre oscura:
+   redefine los tokens para que campos y botones se lean sobre la foto. */
+.escena {
+  --adt-bg: #000000;
+  --adt-text: #ffffff;
+  --adt-text-soft: rgb(255 255 255 / 0.88);
+  --adt-text-muted: rgb(255 255 255 / 0.72);
+  --adt-control-border: rgb(255 255 255 / 0.5);
+  background: #000000;
+  color: #ffffff;
+  color-scheme: dark;
+
+  /* El autocompletado del navegador pinta el campo celeste y tapa la escena. */
+  & input:autofill {
+    -webkit-text-fill-color: #ffffff;
+    caret-color: #ffffff;
+    transition: background-color 99999s;
+  }
+}
+
+.escena-foto {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -2;
+  width: 100%;
+  height: min(74svh, 46rem);
+  object-fit: cover;
+  object-position: 50% 0;
+  filter: brightness(0.82);
+  transition: filter 900ms var(--adt-ease-standard);
+  animation: escena-luces 1100ms var(--adt-ease-standard) backwards;
+}
+
+.escena:has(input:focus) .escena-foto {
+  filter: brightness(1.25) saturate(1.1);
+}
+
+.escena-sombra {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: min(74svh, 46rem);
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.45), transparent 22%, transparent 45%, #000000 98%);
+}
+
+@media (min-width: 900px) {
+  .escena-foto {
+    height: 100%;
+    object-position: 50% 40%;
+  }
+
+  .escena-sombra {
+    height: 100%;
+    background: linear-gradient(to bottom, rgb(0 0 0 / 0.45), transparent 22%, transparent 60%, rgb(0 0 0 / 0.75)),
+      linear-gradient(to left, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.55) 30%, transparent 55%);
+  }
+}
+
+@keyframes escena-luces {
+  from {
+    filter: brightness(0.1);
+  }
+}
+
 /* DESIGN §9.4 / §5 — loop del Ticker (ui/Ticker.jsx). Movido aquí porque
    es una animación por keyframes, no expresable como utilidad Tailwind. */
 @keyframes adt-ticker {

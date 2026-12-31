@@ -6,6 +6,8 @@ import { Lock } from "lucide-react";
 import { API_BASE_URL } from "../../config/api";
 import AuthLayout from "./AuthLayout";
 import AuthField from "./AuthField";
+import { BOTON_CUENTA, ENLACE_CUENTA } from "./estilos";
+import { leerErrorCuenta } from "../../utils/erroresCuenta";
 import Cta from "../../components/ui/Cta";
 
 export default function ResetPassword() {
@@ -21,10 +23,11 @@ export default function ResetPassword() {
     setLoading(true);
     try {
       await axios.post(`${API_BASE_URL}password-reset-confirm/${uidb64}/${token}/`, { password });
-      setMessage({ type: "success", text: "Contraseña cambiada con éxito. Redirigiendo al login…" });
+      setMessage({ type: "success", text: "Contraseña cambiada. Te llevamos a iniciar sesión…" });
       setTimeout(() => navigate("/login"), 3000);
     } catch (error) {
-      setMessage({ type: "error", text: error.response?.data?.error || "Intenta de nuevo." });
+      const { campos, general } = leerErrorCuenta(error.response?.data, ["password"]);
+      setMessage({ type: "error", text: campos.password || general });
     } finally {
       setLoading(false);
     }
@@ -32,28 +35,29 @@ export default function ResetPassword() {
 
   return (
     <AuthLayout
-      title="Restablecer contraseña"
+      title="Clave nueva"
+      aviso={message}
       footer={
-        <Link to="/login" className="hover:text-signal">
-          Volver al login
+        <Link to="/login" className={ENLACE_CUENTA}>
+          Volver a iniciar sesión
         </Link>
       }
     >
-      {message && (
-        <p className={`mb-4 text-center text-sm ${message.type === "success" ? "text-signal" : "text-red-400"}`}>
-          {message.text}
-        </p>
-      )}
-
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <AuthField
           icon={Lock}
           type="password"
-          placeholder="Nueva contraseña"
+          label="Contraseña nueva"
+          name="password"
+          autoComplete="new-password"
+          enterKeyHint="done"
+          ayuda="Mínimo 8 caracteres, no solo números."
+          minLength={8}
+          required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        <Cta type="submit" variant="primary" disabled={loading} className="mt-2 w-full justify-center disabled:opacity-60">
+        <Cta type="submit" disabled={loading} className={BOTON_CUENTA}>
           {loading ? "Cambiando…" : "Cambiar contraseña"}
         </Cta>
       </form>

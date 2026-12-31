@@ -1,3 +1,4 @@
+import { leerErrorCuenta } from "../utils/erroresCuenta";
 import axios from "axios";
 import { jwtDecode } from "jwt-decode";
 
@@ -186,7 +187,7 @@ export const getLogin = async (identifier, password) => {
   } catch (error) {
     return {
       success: false,
-      error: error.response?.data?.detail || "Error en el login",
+      error: leerErrorCuenta(error.response?.data).general,
     };
   }
 };

@@ -350,6 +350,13 @@ le gusta ni quitar elementos sin preguntarle.
 Referencias revisadas para la portada: Mixmag, Beatportal, Electronic Beats, HÖR Berlin, Boiler Room, NTS, Groove,
 Vicious Magazine y Beatburguer. Para el header, moreamor.cl.
 
+### 9.10 Páginas de cuenta (login, registro, recuperar clave)
+- `AuthLayout`: foto del escenario a sangre bajo el header transparente, título en `.titulo-afiche` y formulario sobre la
+  oscuridad del público, sin caja. Es una escena oscura en ambos temas (`.escena` redefine los tokens).
+- Movimiento: las luces se encienden al entrar y suben al enfocar un campo. Nada en bucle.
+- `AuthField`: etiqueta visible, ícono, `autocomplete` y error ligado al input; las contraseñas traen botón para verlas.
+- Todo error del servidor se muestra, vía `utils/erroresCuenta.js`: en su campo si corresponde, o arriba del formulario.
+
 ---
 
 ## 10. Alineación con el backend (no inventar campos)

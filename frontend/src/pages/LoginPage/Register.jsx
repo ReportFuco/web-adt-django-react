@@ -1,129 +1,155 @@
+import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { Lock, Mail, User } from "lucide-react";
 
 import { registerUser } from "../../services/api";
+import { leerErrorCuenta } from "../../utils/erroresCuenta";
 import AuthLayout from "./AuthLayout";
 import AuthField from "./AuthField";
+import { BOTON_CUENTA, ENLACE_CUENTA } from "./estilos";
 import Cta from "../../components/ui/Cta";
+
+const CAMPOS = ["username", "first_name", "last_name", "email", "password"];
 
 function Register() {
   const navigate = useNavigate();
+  const [aviso, setAviso] = useState(null);
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-    watch,
+    getValues,
+    setError,
   } = useForm();
 
   const onSubmit = async (data) => {
-    const payload = {
+    setAviso(null);
+    const result = await registerUser({
       username: data.username,
       email: data.email,
       first_name: data.first_name,
       last_name: data.last_name,
       password: data.password,
       password2: data.confirmpassword,
-    };
-    const result = await registerUser(payload);
+    });
     if (result.success) {
-      navigate("/login");
-    } else {
-      console.error("Error en el registro:", result.error);
+      navigate("/login", { state: { aviso: "Tu cuenta está lista. Inicia sesión para entrar." } });
+      return;
     }
+    const { campos, general } = leerErrorCuenta(result.error, CAMPOS);
+    Object.entries(campos).forEach(([campo, message], i) =>
+      setError(campo, { type: "server", message }, { shouldFocus: i === 0 })
+    );
+    if (general) setAviso({ type: "error", text: general });
   };
 
   return (
     <AuthLayout
-      title="Crear cuenta"
+      title="Súmate a la pista"
+      aviso={aviso}
       footer={
         <p>
           ¿Ya tienes cuenta?{" "}
-          <Link to="/login" className="text-text hover:text-signal">
+          <Link to="/login" className={ENLACE_CUENTA}>
             Iniciar sesión
           </Link>
         </p>
       }
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+      <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+        <div className="grid grid-cols-2 gap-3">
+          <AuthField
+            icon={User}
+            label="Nombre"
+            type="text"
+            name="first_name"
+            autoComplete="given-name"
+            enterKeyHint="next"
+            register={register}
+            error={errors.first_name}
+            validate={{
+              required: "Escribe tu nombre",
+              maxLength: { value: 15, message: "Máximo 15 caracteres" },
+            }}
+          />
+          <AuthField
+            icon={User}
+            label="Apellido"
+            type="text"
+            name="last_name"
+            autoComplete="family-name"
+            enterKeyHint="next"
+            register={register}
+            error={errors.last_name}
+            validate={{ required: "Escribe tu apellido" }}
+          />
+        </div>
         <AuthField
           icon={User}
+          label="Usuario"
           type="text"
-          placeholder="Usuario"
           name="username"
+          autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="next"
+          ayuda="De 4 a 15 letras o números, sin espacios."
           register={register}
           error={errors.username}
           validate={{
-            required: "Nombre es requerido",
+            required: "Elige un nombre de usuario",
             minLength: { value: 4, message: "Mínimo 4 caracteres" },
             maxLength: { value: 15, message: "Máximo 15 caracteres" },
-            pattern: { value: /^[A-Za-z0-9]+$/, message: "Solo letras y números" },
-            noSpaces: (value) => !/\s/.test(value) || "No se permiten espacios",
-          }}
-        />
-        <AuthField
-          icon={User}
-          type="text"
-          placeholder="Nombre"
-          name="first_name"
-          register={register}
-          error={errors.first_name}
-          validate={{
-            required: "El nombre es requerido",
-            maxLength: { value: 15, message: "Máximo 15 caracteres" },
-            noSpaces: (value) => !/\s/.test(value) || "No se permiten espacios",
-          }}
-        />
-        <AuthField
-          icon={User}
-          type="text"
-          placeholder="Apellido"
-          name="last_name"
-          register={register}
-          error={errors.last_name}
-          validate={{
-            required: "El apellido es obligatorio",
-            noSpaces: (value) => !/\s/.test(value) || "No se permiten espacios",
+            pattern: { value: /^[A-Za-z0-9]+$/, message: "Solo letras y números, sin espacios" },
           }}
         />
         <AuthField
           icon={Mail}
-          type="text"
-          placeholder="Correo electrónico"
+          label="Correo electrónico"
+          type="email"
           name="email"
+          autoComplete="email"
+          enterKeyHint="next"
           register={register}
           error={errors.email}
           validate={{
-            required: "El correo es obligatorio",
-            pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Correo inválido" },
+            required: "Escribe tu correo",
+            pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Revisa el correo, por ejemplo nombre@correo.cl" },
           }}
         />
         <AuthField
           icon={Lock}
+          label="Contraseña"
           type="password"
-          placeholder="Contraseña"
           name="password"
+          autoComplete="new-password"
+          enterKeyHint="next"
+          ayuda="Mínimo 8 caracteres, no solo números."
           register={register}
           error={errors.password}
           validate={{
-            required: "La contraseña es obligatoria",
-            minLength: { value: 6, message: "Mínimo 6 caracteres" },
+            required: "Elige una contraseña",
+            minLength: { value: 8, message: "Mínimo 8 caracteres" },
           }}
         />
         <AuthField
           icon={Lock}
+          label="Repite la contraseña"
           type="password"
-          placeholder="Confirmar contraseña"
           name="confirmpassword"
+          autoComplete="new-password"
+          enterKeyHint="done"
           register={register}
           error={errors.confirmpassword}
           validate={{
-            required: "Confirmar la contraseña es obligatorio",
-            validate: (value) => value === watch("password") || "Las contraseñas no coinciden",
+            required: "Repite la contraseña",
+            validate: (value) => value === getValues("password") || "Las contraseñas no coinciden",
           }}
         />
-        <Cta type="submit" variant="primary" disabled={isSubmitting} className="mt-2 w-full justify-center disabled:opacity-60">
-          {isSubmitting ? "Creando cuenta…" : "Registrarse"}
+        <Cta type="submit" disabled={isSubmitting} className={BOTON_CUENTA}>
+          {isSubmitting ? "Creando cuenta…" : "Crear cuenta"}
         </Cta>
       </form>
     </AuthLayout>
