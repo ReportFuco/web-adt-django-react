@@ -4,9 +4,11 @@ import { useEffect, useRef, useState } from "react";
  * Detecta si un elemento entró al viewport, una sola vez (Fase 7 §D.2 —
  * reveal de contenedores principales del home). Si `IntersectionObserver`
  * no existe, el contenido queda visible de inmediato: este hook solo anima
- * la entrada, nunca debe ser la razón por la que algo no se muestra.
+ * la entrada, nunca debe ser la razón por la que algo no se muestra. Por eso
+ * basta con que asome: un porcentaje deja oculta una lista más alta que la
+ * pantalla (pasaba en /noticias en teléfono).
  */
-function useInViewOnce({ threshold = 0.15 } = {}) {
+function useInViewOnce() {
   const ref = useRef(null);
   const [inView, setInView] = useState(false);
 
@@ -26,12 +28,12 @@ function useInViewOnce({ threshold = 0.15 } = {}) {
           observer.disconnect();
         }
       },
-      { threshold }
+      { rootMargin: "0px 0px -8% 0px" }
     );
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [threshold]);
+  }, []);
 
   return [ref, inView];
 }
