@@ -429,6 +429,8 @@ iframe {
 
 .rich-content iframe.instagram-media,
 .rich-content iframe[src*="instagram.com"] {
+  /* embed.js lo deja absolute mientras carga (y si el post no existe): se salía en teléfonos. */
+  position: static !important;
   min-height: 620px !important;
   height: min(78vh, 760px) !important;
 }
