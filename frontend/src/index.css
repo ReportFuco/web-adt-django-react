@@ -3,7 +3,6 @@
  * No inventar valores visuales fijos aquí ni en componentes: si falta un
  * valor recurrente, se agrega a DESIGN.md primero.
  */
-@import url("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap");
 @import "tailwindcss";
 
 :root,

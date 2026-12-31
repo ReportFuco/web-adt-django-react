@@ -6,6 +6,8 @@ import { AuthProvider } from "./context/AuthContext";
 import RouteProgressOverlay from "./components/common/RouteProgressOverlay";
 import ScrollToTop from "./components/common/ScrollToTop";
 import AppShell from "./components/layout/AppShell";
+// La portada va en el paquete principal: aparte, sumaba 17 archivos y una espera más antes de pedir datos.
+import MainPage from "./pages/MainPage/MainPage";
 import { lazyWithProgress } from "./utils/lazyWithProgress";
 
 const ReactQueryDevtools = import.meta.env.DEV
@@ -18,7 +20,6 @@ const ReactQueryDevtools = import.meta.env.DEV
 
 const Register = lazyWithProgress(() => import("./pages/LoginPage/Register"));
 const Login = lazyWithProgress(() => import("./pages/LoginPage/Login"));
-const MainPage = lazyWithProgress(() => import("./pages/MainPage/MainPage"));
 const NewsDetailPage = lazyWithProgress(() => import("./pages/NewsPage/NewsDetailPage"));
 const InterviewPage = lazyWithProgress(() => import("./pages/InterviewPage/InterviewPage"));
 const EventsPage = lazyWithProgress(() => import("./pages/EventsPage/EventsPage"));

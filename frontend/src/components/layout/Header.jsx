@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { Menu, Moon, Search, Sun, User, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "../../context/AuthContext";
-import { getNoticias } from "../../services/api";
+import { fetchNoticias } from "../../queries/fetchers";
+import { qk } from "../../queries/keys";
 import AnnouncementBar from "./AnnouncementBar";
 import Logo from "../ui/Logo";
 import Ticker from "../ui/Ticker";
@@ -58,30 +60,14 @@ function useAtTop() {
 }
 
 function useTickerItems() {
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { data, isPending } = useQuery({ queryKey: qk.noticias.list(), queryFn: () => fetchNoticias() });
+  const items = (data?.results ?? []).slice(0, 5).map((noticia) => ({
+    id: `noticia-${noticia.id}`,
+    label: noticia.titulo,
+    href: `/noticias/${noticia.id}/${noticia.slug}`,
+  }));
 
-  useEffect(() => {
-    let cancelled = false;
-
-    getNoticias().then((res) => {
-      if (cancelled) return;
-      setItems(
-        (res.results || []).slice(0, 5).map((noticia) => ({
-          id: `noticia-${noticia.id}`,
-          label: noticia.titulo,
-          href: `/noticias/${noticia.id}/${noticia.slug}`,
-        }))
-      );
-      setLoading(false);
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  return { items, loading };
+  return { items, loading: isPending };
 }
 
 function useMobileNav() {

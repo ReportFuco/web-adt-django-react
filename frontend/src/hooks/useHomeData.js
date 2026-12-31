@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { qk } from "../queries/keys";
 import { getYoutubeId } from "../utils/youtube";
+import { queryClient } from "../lib/queryClient";
 import { fetchAnuncios, fetchEventos, fetchEntrevistas, fetchGaleria, fetchNoticias } from "../queries/fetchers";
 
 const AD_LOCATIONS = {
@@ -57,7 +58,8 @@ const toGroup = ({ isLoading, data, error }) => ({
 async function fetchHeroNews() {
   const [destacadasRes, allNoticiasRes] = await Promise.all([
     fetchNoticias({ destacado: true }),
-    fetchNoticias(),
+    // Misma consulta que los titulares del Header: se pide una sola vez.
+    queryClient.fetchQuery({ queryKey: qk.noticias.list(), queryFn: () => fetchNoticias() }),
   ]);
 
   const destacadas = destacadasRes.results;
@@ -121,10 +123,11 @@ function useHomeData() {
     select: (data) => data.results,
   });
 
-  // Sin fechas próximas, el home muestra las últimas que hubo.
+  // Solo si no hay fechas próximas: el home muestra las últimas que hubo.
   const pastEventsQuery = useQuery({
     queryKey: qk.eventos.list(),
     queryFn: () => fetchEventos(),
+    enabled: eventsQuery.data?.length === 0,
     select: (data) => data.results.slice(0, 4),
   });
 
