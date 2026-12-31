@@ -95,6 +95,18 @@ function Footer() {
               );
             })}
           </div>
+          <p>
+            Hecha por{" "}
+            <a
+              href="https://newenworks.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold hover:text-signal"
+            >
+              Newenworks
+            </a>
+            .
+          </p>
         </div>
       </div>
     </footer>
