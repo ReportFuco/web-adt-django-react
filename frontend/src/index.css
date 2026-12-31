@@ -233,11 +233,12 @@ body::selection {
 }
 
 /* DESIGN §9.4 — Header sobre el hero. Si la página trae un
-   [data-hero-bajo-header], la foto sube por debajo del menú y los titulares
-   (76px + 1px de borde + 35px) y, mientras se esté arriba, el header la deja
-   ver. Con el buscador o un menú abierto vuelve a ser sólido. */
+   [data-hero-bajo-header], la foto sube por debajo del menú (76px + 1px de
+   borde) y, mientras se esté arriba, el header la deja ver. Con el buscador o
+   un menú abierto vuelve a ser sólido. Los titulares van colgados del header,
+   sin ocupar alto: arriba no se ven y aparecen al bajar sin mover la página. */
 [data-contenido]:has([data-hero-bajo-header]) {
-  margin-top: -112px;
+  margin-top: -77px;
 }
 
 [data-hero-bajo-header] {
@@ -255,14 +256,12 @@ body::selection {
     border-color: transparent;
   }
 
-  & [data-cabecera][data-arriba="true"]:not(:has([role="search"], [aria-expanded="true"])) [data-cabecera-fila],
-  & [data-cabecera-ticker] {
+  & [data-cabecera][data-arriba="true"]:not(:has([role="search"], [aria-expanded="true"])) [data-cabecera-fila] {
     --adt-text: #ffffff;
     --adt-text-soft: rgb(255 255 255 / 0.9);
     --adt-text-muted: rgb(255 255 255 / 0.8);
     --adt-signal: #ffffff;
     --adt-bg: #0a0a0a;
-    --adt-bg-soft: rgb(0 0 0 / 0.35);
     --adt-surface: rgb(255 255 255 / 0.16);
     --adt-border: rgb(255 255 255 / 0.2);
     color: #ffffff;
@@ -270,6 +269,18 @@ body::selection {
 
   & [data-cabecera][data-arriba="true"]:not(:has([role="search"], [aria-expanded="true"])) [data-cabecera-fila] {
     filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.45));
+  }
+
+  & [data-cabecera-ticker] {
+    position: absolute;
+    inset: 100% 0 auto;
+    border-bottom: 1px solid var(--adt-border);
+    transition: opacity var(--adt-dur-fast), visibility var(--adt-dur-fast);
+  }
+
+  & [data-cabecera][data-arriba="true"] [data-cabecera-ticker] {
+    opacity: 0;
+    visibility: hidden;
   }
 }
 

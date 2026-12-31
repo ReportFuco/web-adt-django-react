@@ -260,8 +260,9 @@ markup exacto.
 - **Barra de mensaje** (`AnnouncementBar`): negra en ambos temas, fija sobre el
   header. Se edita en el admin, «Franja superior» (manda la más nueva).
 - **Sobre el hero** (`data-hero-bajo-header`) el header es transparente mientras
-  se esté arriba, con logo y menú en blanco; al bajar vuelve a ser sólido.
-- **Ticker-strip** bajo el header, no queda fijo al bajar: lista en loop horizontal (duplicada para loop
+  se esté arriba, con logo y menú en blanco y sin titulares; al bajar vuelve a
+  ser sólido y aparecen los titulares.
+- **Ticker-strip** fijo bajo el header: lista en loop horizontal (duplicada para loop
   perfecto, la 2ª mitad `aria-hidden`), botón de pausa con estado. Alimentar con
   los últimos titulares. Escuchar cambios de
   `prefers-reduced-motion`, no solo el valor al montar.
