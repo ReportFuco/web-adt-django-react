@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="es">
   <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-66QW35ZXDS"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Analytics y AdSense esperan a que la página esté lista: juntos triplicaban el tiempo que el
+         teléfono queda trabado al abrir. La visita queda anotada con su hora real en dataLayer. -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag() {
@@ -11,14 +13,32 @@
       gtag("js", new Date());
 
       gtag("config", "G-66QW35ZXDS");
+
+      window.addEventListener("load", function () {
+        function cargar(src, cors) {
+          var script = document.createElement("script");
+          script.async = true;
+          if (cors) script.crossOrigin = "anonymous";
+          script.src = src;
+          document.head.appendChild(script);
+        }
+        var senales = ["pointerdown", "keydown", "scroll"];
+        var espera = setTimeout(anuncios, 3500);
+        function anuncios() {
+          clearTimeout(espera);
+          senales.forEach(function (senal) {
+            window.removeEventListener(senal, anuncios);
+          });
+          cargar("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2073400507475789", true);
+        }
+        senales.forEach(function (senal) {
+          window.addEventListener(senal, anuncios, { passive: true });
+        });
+        setTimeout(function () {
+          cargar("https://www.googletagmanager.com/gtag/js?id=G-66QW35ZXDS");
+        }, 1000);
+      });
     </script>
-    <script
-      async
-      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2073400507475789"
-      crossorigin="anonymous"
-    ></script>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Fuentes: dos pedidos a propósito. Juntos, Google entrega el archivo completo (90 KB en vez de 35).
          La angosta solo se usa en mayúsculas (.titulo-afiche), por eso va recortada con `text`. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
