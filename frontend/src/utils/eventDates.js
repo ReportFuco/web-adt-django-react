@@ -1,3 +1,5 @@
+export const SITUACIONES = { cancelado: "Cancelado", aplazado: "Aplazado", reprogramado: "Reprogramado" };
+
 export function getLocalDate(dateString) {
   if (!dateString) return null;
   if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {

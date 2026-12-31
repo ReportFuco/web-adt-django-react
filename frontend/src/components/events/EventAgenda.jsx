@@ -6,6 +6,7 @@ import Media from "../ui/Media";
 import Skeleton from "../ui/Skeleton";
 import { usePrefetchDetail } from "../../queries/usePrefetchDetail";
 import {
+  SITUACIONES,
   formatCountdown,
   formatEventDateBadge,
   formatEventDateRange,
@@ -14,8 +15,6 @@ import {
   getNextDateItem,
   groupEventsByMonth,
 } from "../../utils/eventDates";
-
-const SITUACIONES = { cancelado: "Cancelado", aplazado: "Aplazado", reprogramado: "Reprogramado" };
 
 const hrefOf = (evento) => `/eventos/${evento.id}/${evento.slug}`;
 
@@ -34,7 +33,8 @@ const eventoShape = PropTypes.shape({
   fechas: PropTypes.array,
 });
 
-function Entradas({ evento, className }) {
+/** Enlace a las entradas; no aparece si el evento no tiene o está suspendido. */
+export function Entradas({ evento, className }) {
   if (!conEntradas(evento)) return null;
   return (
     <a
@@ -93,7 +93,7 @@ NextEvent.propTypes = { evento: eventoShape.isRequired };
  * Afiche sin texto encima: los afiches ya traen el suyo. La fecha y el lugar
  * van abajo, siempre en el mismo orden, para recorrerlos de una mirada.
  */
-function Afiche({ evento }) {
+export function Afiche({ evento }) {
   const { prefetchEvento } = usePrefetchDetail();
   const prefetch = () => prefetchEvento(evento.slug);
   const situacion = SITUACIONES[evento.situacion];

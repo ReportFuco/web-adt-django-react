@@ -16,9 +16,9 @@ function DetailHeroSkeleton() {
 }
 
 /**
- * Forma de las páginas de detalle (noticia/evento/entrevista) — Fase 7 C.
+ * Forma de las páginas de detalle (noticia/entrevista) — Fase 7 C.
  * Espeja DetailHero + la composición de cuerpo de cada
- * NewsDetailPage/EventsDetailPage/InterviewDetailPage.
+ * NewsDetailPage/InterviewDetailPage.
  */
 function DetailPageSkeleton({ type = "noticia" }) {
   return (
@@ -34,12 +34,6 @@ function DetailPageSkeleton({ type = "noticia" }) {
         <div className="wrap grid grid-cols-1 gap-8 py-12 min-[1101px]:grid-cols-[minmax(0,2fr)_380px]">
           <div className="flex flex-col gap-8">
             <Skeleton className="h-64 w-full sm:h-96" />
-            {type === "evento" && (
-              <div className="grid gap-6 min-[721px]:grid-cols-2">
-                <Skeleton className="h-32 w-full" />
-                <Skeleton className="h-32 w-full" />
-              </div>
-            )}
           </div>
           <div className="flex flex-col gap-4">
             <Skeleton className="h-40 w-full" />
@@ -52,7 +46,7 @@ function DetailPageSkeleton({ type = "noticia" }) {
 }
 
 DetailPageSkeleton.propTypes = {
-  type: PropTypes.oneOf(["noticia", "evento", "entrevista"]),
+  type: PropTypes.oneOf(["noticia", "entrevista"]),
 };
 
 export default DetailPageSkeleton;

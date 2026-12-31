@@ -294,6 +294,10 @@ markup exacto.
 - **`/eventos`** (`EventAgenda`): el próximo con su afiche y la cuenta regresiva, después los afiches agrupados por mes y
   al final «Ya pasaron». Los afiches van completos y **sin texto encima**, porque ya traen el suyo.
   Tampoco llevan `mov-afiche` ni `zoom`: acercar la imagen corta los nombres del cartel.
+- **Detalle de evento** (`EventSheet`): afiche completo con la cuenta regresiva al lado, line up en letra de afiche separado
+  por `/`, datos en lista sin cajas y una sola ubicación con el mapa **a color** y a todo el ancho. `separarFicha`
+  (`utils/fichaEvento.js`) saca el line up y los datos de la descripción si vienen como «Line up» e «Información» con su
+  lista; lo que no calza se muestra como texto.
 - En ambas, los filtros muestran solo etiquetas que llevan a algún resultado.
 - **`Gallery mosaic`**: 7 fotos en 4x3 celdas (2x6 en teléfono).
 - **Eventos sin fechas próximas**: se muestran las últimas y una invitación a contacto.

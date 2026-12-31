@@ -192,9 +192,17 @@ body {
   }
 }
 
+/* Mientras baja la Archivo angosta se ve Arial al mismo ancho (0,70): así las
+   líneas no se reacomodan ni empujan la página cuando llega. */
+@font-face {
+  font-family: "Afiche respaldo";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold");
+  size-adjust: 70%;
+}
+
 /* DESIGN §3 — título de afiche: la misma Archivo en su ancho mínimo. */
 .titulo-afiche {
-  font-family: var(--adt-font-display);
+  font-family: "Archivo", "Afiche respaldo", sans-serif;
   font-stretch: 62%;
   font-weight: 800;
   line-height: 0.98;
