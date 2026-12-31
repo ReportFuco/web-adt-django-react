@@ -251,11 +251,10 @@ markup exacto.
   ("Ver todas →") a la derecha con borde inferior que vira a `signal` en hover.
 
 ### 9.4 Header + Nav + Ticker (§ layout)
-- **Header** sticky, `border-bottom`, alto constante (72px; 64px en ≤860px).
-  Símbolo `<Logo/>` + "ADICTOS AL TECHNO" en dos líneas (solo símbolo en <360px).
-  `primary-nav` en celdas de alto completo separadas por líneas, como los bloques
-  del logo; la activa es un bloque sólido invertido, con `aria-current`.
-  `header-socials` monocromos desde 1241px, con nombre accesible. Celdas ícono:
+- **Header** sticky, `border-bottom`, alto constante. Símbolo `<Logo/>` solo,
+  sin texto al lado. `primary-nav` con subrayado `signal` animado y
+  `aria-current`. `header-socials` monocromos dentro de `nav` con nombre
+  accesible. Botones ícono de 44px:
   buscar, **theme-toggle** (¡vive en el header, no flotante!), y `nav-toggle`
   (≤860px).
 - **Ticker-strip** bajo el header: lista en loop horizontal (duplicada para loop

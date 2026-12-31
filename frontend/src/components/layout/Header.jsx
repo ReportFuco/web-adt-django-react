@@ -41,12 +41,6 @@ function useTheme() {
   return [theme, () => setTheme((prev) => (prev === "dark" ? "light" : "dark"))];
 }
 
-// Celda del header: ocupa todo el alto y se separa con una línea, como los
-// bloques del logo. Activa = bloque sólido invertido.
-const CELL =
-  "flex items-center justify-center border-l border-line text-text transition-colors duration-[var(--adt-dur-fast)] hover:bg-surface-raised focus-visible:outline-offset-[-4px]!";
-const ICON_CELL = cn(CELL, "w-12 min-[861px]:w-14");
-
 // Header levemente transparente en el tope de la página; sólido apenas se
 // hace scroll.
 function useAtTop() {
@@ -205,18 +199,11 @@ function HeaderSearch() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const inputRef = useRef(null);
-  const toggleRef = useRef(null);
   const navigate = useNavigate();
 
   useEffect(() => {
     if (open) inputRef.current?.focus();
   }, [open]);
-
-  // El foco vuelve a la lupa, que se monta recién al cerrar.
-  const close = () => {
-    setOpen(false);
-    requestAnimationFrame(() => toggleRef.current?.focus());
-  };
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -229,11 +216,10 @@ function HeaderSearch() {
   if (!open) {
     return (
       <button
-        ref={toggleRef}
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Buscar en el sitio"
-        className={ICON_CELL}
+        className="flex h-11 w-11 items-center justify-center rounded-adt text-text transition-colors hover:border-line hover:bg-surface"
       >
         <Search className="h-[19px] w-[19px]" strokeWidth={2} />
       </button>
@@ -241,12 +227,7 @@ function HeaderSearch() {
   }
 
   return (
-    <form
-      role="search"
-      onSubmit={handleSubmit}
-      onKeyDown={(event) => event.key === "Escape" && close()}
-      className="absolute inset-y-0 left-0 right-0 z-10 flex items-stretch border-x border-line bg-bg sm:left-auto sm:w-[420px]"
-    >
+    <form role="search" onSubmit={handleSubmit} className="flex items-center gap-1">
       <label htmlFor="header-search-input" className="sr-only">
         Buscar noticias, eventos y entrevistas
       </label>
@@ -257,13 +238,13 @@ function HeaderSearch() {
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         placeholder="Buscar…"
-        className="min-w-0 flex-1 bg-transparent px-5 text-base text-text placeholder:text-text-muted focus-visible:outline-offset-[-4px]!"
+        className="h-11 w-32 rounded-adt border border-control-line bg-surface px-3 text-sm text-text focus:border-signal focus:outline-none sm:w-44"
       />
       <button
         type="button"
-        onClick={close}
+        onClick={() => setOpen(false)}
         aria-label="Cerrar búsqueda"
-        className={cn(ICON_CELL, "shrink-0")}
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-adt text-text-muted hover:text-text"
       >
         <X className="h-[18px] w-[18px]" strokeWidth={2} />
       </button>
@@ -280,24 +261,23 @@ function AccountControl() {
     return (
       <Link
         to="/login"
-        aria-label="Ingresar a tu cuenta"
-        className={cn(CELL, "w-12 gap-2 text-sm font-bold min-[861px]:w-14 min-[861px]:border-r min-[1101px]:w-auto min-[1101px]:px-5")}
+        className="flex h-11 items-center gap-2 rounded-adt px-3 text-xs font-bold uppercase tracking-[0.08em] text-text hover:bg-surface"
       >
         <User className="h-[18px] w-[18px]" strokeWidth={2} />
-        <span className="hidden min-[1101px]:inline">Ingresar</span>
+        <span className="hidden sm:inline min-[861px]:max-[959px]:sr-only">Login</span>
       </Link>
     );
   }
 
   return (
-    <div className="relative flex min-[861px]:border-r min-[861px]:border-line">
+    <div className="relative">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Cuenta de ${user.username}`}
-        className={ICON_CELL}
+        className="flex h-11 w-11 items-center justify-center rounded-adt text-text hover:bg-surface"
       >
         <span className="flex h-7 w-7 items-center justify-center rounded-adt bg-text text-xs font-bold text-bg">
           {user.username?.charAt(0).toUpperCase()}
@@ -306,7 +286,7 @@ function AccountControl() {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full min-w-[160px] border border-line bg-surface py-2 shadow-lg"
+          className="absolute right-0 top-full mt-2 min-w-[160px] rounded-adt border border-line bg-surface py-2 shadow-lg"
         >
           <p className="truncate px-4 py-1 text-xs uppercase tracking-[0.06em] text-text-muted">{user.username}</p>
           <button
@@ -335,8 +315,14 @@ function Header() {
   const atTop = useAtTop();
   const { mounted: mobileNavMounted, entered: mobileNavEntered } = useMountTransition(mobileNav.open);
 
-  const navLinkClass = ({ isActive }) =>
-    cn(CELL, "px-5 text-sm font-bold last:border-r min-[1101px]:px-6", isActive && "bg-text text-bg hover:bg-text");
+  const navLinkClass = useCallback(
+    ({ isActive }) =>
+      cn(
+        "relative py-2 text-sm font-semibold uppercase tracking-[0.06em] after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:bg-signal after:transition-transform after:duration-[var(--adt-dur-fast)] after:content-['']",
+        isActive ? "after:scale-x-100" : "after:scale-x-0 hover:after:scale-x-100"
+      ),
+    []
+  );
 
   return (
     <header
@@ -346,79 +332,74 @@ function Header() {
       )}
     >
       {/* Alto constante: cambiar el padding al hacer scroll movía toda la página. */}
-      <div className="wrap">
-        <div className="relative flex h-16 items-stretch justify-between min-[861px]:h-[72px]">
-          <div className="flex min-w-0 items-stretch">
-            <Link
-              to="/"
-              aria-label="Adictos al Techno, inicio"
-              className="flex shrink-0 items-center gap-3 pr-4 focus-visible:outline-offset-[-4px]! min-[861px]:pr-6"
-            >
-              <Logo className="h-10 w-auto min-[861px]:h-11" />
-              <span className="font-display text-[0.9375rem] font-extrabold uppercase leading-none max-[359px]:sr-only">
-                Adictos
-                <br />
-                al Techno
-              </span>
-            </Link>
+      <div className="wrap flex items-center justify-between gap-6 py-4">
+        <div className="flex min-w-0 flex-1 items-center gap-12">
+          <Link
+            to="/"
+            aria-label="Adictos al Techno, inicio"
+            className="flex shrink-0 items-center"
+          >
+            <Logo className="h-11 w-auto" />
+          </Link>
 
-            <nav aria-label="Navegación principal" className="hidden items-stretch min-[861px]:flex">
-              {NAV_ITEMS.map((item) => (
-                <NavLink key={item.to} to={item.to} className={navLinkClass}>
-                  {item.label}
-                </NavLink>
-              ))}
-            </nav>
+          <nav aria-label="Navegación principal" className="hidden items-center gap-6 min-[861px]:flex">
+            {NAV_ITEMS.map((item) => (
+              <NavLink key={item.to} to={item.to} className={navLinkClass}>
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-0.5">
+          <div
+            aria-label="Redes sociales de Adictos al Techno"
+            className="hidden items-center gap-0.5 min-[761px]:flex"
+          >
+            {redes.map(({ id, red, label, url }) => {
+              const Icon = ICONS_BY_RED[red];
+              return (
+                <a
+                  key={id}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  title={label}
+                  className="flex h-[38px] w-[38px] items-center justify-center rounded-adt text-text-soft transition-[transform,background-color,border-color,color] duration-[var(--adt-dur-fast)] hover:-translate-y-0.5 hover:border hover:border-line hover:bg-surface hover:text-signal focus-visible:-translate-y-0.5 focus-visible:border focus-visible:border-line focus-visible:bg-surface focus-visible:text-signal"
+                >
+                  <Icon width={17} height={17} />
+                </a>
+              );
+            })}
           </div>
+          <span aria-hidden="true" className="mx-1.5 hidden h-6 w-px bg-line min-[761px]:block" />
 
-          <div className="flex shrink-0 items-stretch">
-            <div
-              aria-label="Redes sociales de Adictos al Techno"
-              className="hidden items-center gap-0.5 pr-3 min-[1241px]:flex"
-            >
-              {redes.map(({ id, red, label, url }) => {
-                const Icon = ICONS_BY_RED[red];
-                return (
-                  <a
-                    key={id}
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    title={label}
-                    className="flex h-[38px] w-[38px] items-center justify-center rounded-adt text-text-soft transition-colors duration-[var(--adt-dur-fast)] hover:bg-surface-raised hover:text-signal"
-                  >
-                    <Icon width={17} height={17} />
-                  </a>
-                );
-              })}
-            </div>
-            <HeaderSearch />
+          <HeaderSearch />
 
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
-              aria-pressed={theme === "light"}
-              className={ICON_CELL}
-            >
-              {theme === "dark" ? <Sun className="h-[19px] w-[19px]" strokeWidth={2} /> : <Moon className="h-[19px] w-[19px]" strokeWidth={2} />}
-            </button>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+            aria-pressed={theme === "light"}
+            className="flex h-11 w-11 items-center justify-center rounded-adt text-text hover:bg-surface"
+          >
+            {theme === "dark" ? <Sun className="h-[19px] w-[19px]" strokeWidth={2} /> : <Moon className="h-[19px] w-[19px]" strokeWidth={2} />}
+          </button>
 
-            <AccountControl />
+          <AccountControl />
 
-            <button
-              ref={mobileNav.toggleRef}
-              type="button"
-              onClick={() => mobileNav.setOpen(true)}
-              aria-label="Abrir menú"
-              aria-expanded={mobileNav.open}
-              aria-controls="mobile-nav"
-              className={cn(ICON_CELL, "border-r min-[861px]:hidden")}
-            >
-              <Menu className="h-5 w-5" strokeWidth={2} />
-            </button>
-          </div>
+          <button
+            ref={mobileNav.toggleRef}
+            type="button"
+            onClick={() => mobileNav.setOpen(true)}
+            aria-label="Abrir menú"
+            aria-expanded={mobileNav.open}
+            aria-controls="mobile-nav"
+            className="flex h-11 w-11 items-center justify-center rounded-adt text-text hover:bg-surface min-[861px]:hidden"
+          >
+            <Menu className="h-5 w-5" strokeWidth={2} />
+          </button>
         </div>
       </div>
 
@@ -436,20 +417,18 @@ function Header() {
             mobileNavEntered ? "translate-x-0 opacity-100" : "translate-x-6 opacity-0"
           )}
         >
-          <div className="wrap flex h-16 shrink-0 items-stretch justify-between">
-            <span className="flex items-center">
-              <Logo className="h-10 w-auto" />
-            </span>
+          <div className="wrap flex items-center justify-between py-4">
+            <span className="font-display text-lg font-extrabold uppercase">Menú</span>
             <button
               type="button"
               onClick={mobileNav.close}
               aria-label="Cerrar menú"
-              className={cn(ICON_CELL, "border-r")}
+              className="flex h-11 w-11 items-center justify-center rounded-adt text-text hover:bg-surface"
             >
               <X className="h-5 w-5" strokeWidth={2} />
             </button>
           </div>
-          <nav aria-label="Navegación principal" className="flex flex-1 flex-col overflow-y-auto border-t border-line">
+          <nav aria-label="Navegación principal" className="wrap flex flex-1 flex-col gap-1 py-4">
             {NAV_ITEMS.map((item, index) => (
               <NavLink
                 key={item.to}
@@ -457,9 +436,9 @@ function Header() {
                 style={{ transitionDelay: mobileNavEntered ? `${80 + index * 45}ms` : undefined }}
                 className={({ isActive }) =>
                   cn(
-                    "adt-reveal border-b border-line px-4 py-5 text-2xl font-extrabold uppercase leading-none focus-visible:outline-offset-[-4px]!",
+                    "adt-reveal border-b border-line py-4 text-lg font-bold uppercase tracking-[0.04em]",
                     mobileNavEntered && "is-visible",
-                    isActive && "bg-text text-bg"
+                    isActive && "text-signal"
                   )
                 }
               >
