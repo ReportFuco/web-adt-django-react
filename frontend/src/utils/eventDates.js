@@ -112,3 +112,41 @@ export function formatEventDateBadge(dateItems) {
     dates.map((date) => date.toLocaleDateString("es-ES", { weekday: "short", day: "2-digit", month: "short" }).replaceAll(".", ""))
   ).toUpperCase();
 }
+
+const DIA_MS = 24 * 60 * 60 * 1000;
+
+function inicioDelDia(date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+/** Próxima fecha del evento: en uno de varios días, la que viene y no la que ya pasó. */
+export function getNextDateItem(evento, ahora = new Date()) {
+  const items = getEventDateItems(evento);
+  const hoy = inicioDelDia(ahora);
+  return items.find((item) => getLocalDate(item.fecha) >= hoy) ?? items.at(-1) ?? null;
+}
+
+/** "Hoy", "Mañana" o "En 17 días"; vacío si ya pasó. */
+export function formatCountdown(dateString, ahora = new Date()) {
+  const date = getLocalDate(dateString);
+  if (!date) return "";
+  const dias = Math.round((inicioDelDia(date) - inicioDelDia(ahora)) / DIA_MS);
+  if (dias < 0) return "";
+  if (dias === 0) return "Hoy";
+  if (dias === 1) return "Mañana";
+  return `En ${dias} días`;
+}
+
+/** Agrupa por mes de la próxima fecha, sin cambiar el orden recibido. */
+export function groupEventsByMonth(eventos, ahora = new Date()) {
+  const meses = new Map();
+  for (const evento of eventos) {
+    const date = getLocalDate(getNextDateItem(evento, ahora)?.fecha);
+    const clave = date ? `${date.getFullYear()}-${date.getMonth()}` : "sin-fecha";
+    if (!meses.has(clave)) {
+      meses.set(clave, { clave, mes: date ? month(date) : "Por confirmar", anio: date?.getFullYear() ?? null, eventos: [] });
+    }
+    meses.get(clave).eventos.push(evento);
+  }
+  return [...meses.values()];
+}

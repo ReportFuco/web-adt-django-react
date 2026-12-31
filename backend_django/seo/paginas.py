@@ -209,7 +209,7 @@ def seo_entrevista(entrevista):
     url = SITIO + ruta_entrevista(entrevista)
     imagen = url_foto(entrevista.imagen_portada)
     descripcion = (
-        extracto(entrevista.cita_destacada) or extracto(entrevista.contenido)
+        extracto(entrevista.contenido) or extracto(entrevista.cita_destacada)
         or f'Entrevista a {entrevista.artista} en Adictos al Techno.'
     )
     articulo = _sin_vacios({

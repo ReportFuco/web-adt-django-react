@@ -1,44 +1,42 @@
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import { MapPin } from "lucide-react";
 
 import Seo from "../../components/common/Seo";
-import SectionHead from "../../components/ui/SectionHead";
 import TagFilterRow from "../../components/ui/TagFilterRow";
 import PaginationControls from "../../components/ui/PaginationControls";
 import EmptyState from "../../components/ui/EmptyState";
 import ErrorState from "../../components/ui/ErrorState";
-import AgendaRow from "../../components/ui/AgendaRow";
-import AgendaListSkeleton from "../../components/content/AgendaListSkeleton";
+import EventAgenda, { EventAgendaSkeleton, NextEvent, PastEvents } from "../../components/events/EventAgenda";
 import { qk } from "../../queries/keys";
-import { fetchEventos, fetchTags } from "../../queries/fetchers";
-import { getEventDateItems, getLocalDate } from "../../utils/eventDates";
+import { fetchEventos } from "../../queries/fetchers";
+import { getLocalDate } from "../../utils/eventDates";
+import { contarTemas } from "../../utils/temas";
 
-const isToday = (date) => {
-  const today = new Date();
-  return date.getDate() === today.getDate() && date.getMonth() === today.getMonth() && date.getFullYear() === today.getFullYear();
-};
+const MAX_PASADOS = 8;
 
 function EventsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const tag = searchParams.get("tag");
   const page = Number(searchParams.get("page")) || 1;
 
-  const params = { tag: tag || undefined, proximos: true, page };
+  const listado = (filtro) => ({
+    queryKey: qk.eventos.list(filtro),
+    queryFn: () => fetchEventos(filtro),
+  });
   const { data, isPending, isError, isPlaceholderData } = useQuery({
-    queryKey: qk.eventos.list(params),
-    queryFn: () => fetchEventos(params),
+    ...listado({ tag: tag || undefined, proximos: true, page }),
     placeholderData: keepPreviousData,
   });
+  // Solo se ofrecen etiquetas que llevan a algún evento próximo.
+  const { data: proximos } = useQuery(listado({ tag: undefined, proximos: true, page: 1 }));
+  const temas = contarTemas(proximos?.results ?? []).map(({ nombre }) => ({ id: nombre, nombre }));
 
-  const { data: tagsData, isPending: tagsPending } = useQuery({
-    queryKey: qk.tags(),
-    queryFn: () => fetchTags(),
-    staleTime: 30 * 60 * 1000,
-  });
-  // Filtros y listado aparecen juntos: si los filtros llegan después, empujan la lista.
-  const loading = isPending || tagsPending;
-  const tags = loading ? [] : (tagsData?.results ?? []);
+  // El listado general trae primero lo que viene y después lo pasado, del más nuevo al más antiguo.
+  const { data: general } = useQuery(listado({}));
+  const hoy = new Date().setHours(0, 0, 0, 0);
+  const pasados = (general?.results ?? [])
+    .filter((evento) => evento.fecha_hora && getLocalDate(evento.fecha_hora) < hoy)
+    .slice(0, MAX_PASADOS);
 
   const updateParams = (next) => {
     const params = new URLSearchParams(searchParams);
@@ -48,6 +46,11 @@ function EventsPage() {
     });
     setSearchParams(params);
   };
+
+  // Con un filtro o en otra página, todos van en la agenda: no hay un "próximo" que destacar.
+  const destacar = !tag && page === 1;
+  const eventos = data?.results ?? [];
+  const agenda = destacar ? eventos.slice(1) : eventos;
 
   return (
     <>
@@ -64,46 +67,35 @@ function EventsPage() {
         }}
       />
 
-      <section className="wrap py-16">
-        <SectionHead as="h1" kicker="Eventos" title="Calendario de eventos" />
-        <TagFilterRow
-          tags={tags}
-          activeTag={tag}
-          onSelect={(nextTag) => updateParams({ tag: nextTag, page: null })}
-        />
+      <div className="wrap pb-6 pt-10 min-[641px]:pt-14">
+        <h1 className="mb-10! mt-0! text-[clamp(1.75rem,3vw,2.75rem)]">Calendario de eventos</h1>
 
-        {loading ? (
-          <AgendaListSkeleton />
+        {isPending ? (
+          <EventAgendaSkeleton />
         ) : isError ? (
           <ErrorState description="No se pudieron cargar los eventos." />
-        ) : data.results.length ? (
+        ) : (
           <div aria-busy={isPlaceholderData}>
-            <div className="border-t border-line">
-              {data.results.map((evento) => {
-                const dateItems = getEventDateItems(evento);
-                const primaryDate = getLocalDate(dateItems[0]?.fecha || evento.fecha_hora);
-                return (
-                  <AgendaRow
-                    key={evento.id}
-                    to={`/eventos/${evento.id}/${evento.slug}`}
-                    day={primaryDate ? primaryDate.getDate() : "—"}
-                    month={
-                      primaryDate
-                        ? primaryDate.toLocaleDateString("es-ES", { month: "short" }).replace(".", "").toUpperCase()
-                        : ""
-                    }
-                    isToday={primaryDate ? isToday(primaryDate) : false}
-                    title={evento.nombre}
-                    meta={
-                      <span className="inline-flex items-center gap-1.5">
-                        <MapPin className="h-3 w-3" strokeWidth={2} />
-                        {evento.lugar}
-                      </span>
-                    }
-                  />
-                );
-              })}
-            </div>
+            {destacar && eventos.length > 0 && <NextEvent evento={eventos[0]} />}
+
+            {temas.length > 1 && (
+              <div className={destacar ? "pt-14" : undefined}>
+                <TagFilterRow
+                  tags={temas}
+                  activeTag={tag}
+                  onSelect={(nextTag) => updateParams({ tag: nextTag, page: null })}
+                />
+              </div>
+            )}
+
+            {eventos.length > 0 ? (
+              <EventAgenda eventos={agenda} />
+            ) : (
+              <EmptyState
+                className="mb-10"
+                description={tag ? `No hay eventos próximos con la etiqueta "${tag}".` : "No hay eventos próximos por ahora."}
+              />
+            )}
             <PaginationControls
               page={page}
               hasPrevious={Boolean(data.previous)}
@@ -111,11 +103,10 @@ function EventsPage() {
               onPrevious={() => updateParams({ page: page - 1 })}
               onNext={() => updateParams({ page: page + 1 })}
             />
+            {destacar && <PastEvents eventos={pasados} />}
           </div>
-        ) : (
-          <EmptyState description={tag ? `No hay eventos próximos con la etiqueta "${tag}".` : "No hay eventos próximos por ahora."} />
         )}
-      </section>
+      </div>
     </>
   );
 }

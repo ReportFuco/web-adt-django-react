@@ -2,36 +2,31 @@ import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 
 import Seo from "../../components/common/Seo";
-import SectionHead from "../../components/ui/SectionHead";
 import TagFilterRow from "../../components/ui/TagFilterRow";
 import PaginationControls from "../../components/ui/PaginationControls";
 import EmptyState from "../../components/ui/EmptyState";
 import ErrorState from "../../components/ui/ErrorState";
-import InterviewGrid from "../../components/content/InterviewGrid";
-import InterviewGridSkeleton from "../../components/content/InterviewGridSkeleton";
+import InterviewWall, { InterviewLead, InterviewPageSkeleton } from "../../components/interviews/InterviewWall";
 import { qk } from "../../queries/keys";
-import { fetchEntrevistas, fetchTags } from "../../queries/fetchers";
+import { fetchEntrevistas } from "../../queries/fetchers";
+import { contarTemas } from "../../utils/temas";
 
 function InterviewPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const tag = searchParams.get("tag");
   const page = Number(searchParams.get("page")) || 1;
 
-  const params = { tag: tag || undefined, page };
+  const listado = (filtro) => ({
+    queryKey: qk.entrevistas.list(filtro),
+    queryFn: () => fetchEntrevistas(filtro),
+  });
   const { data, isPending, isError, isPlaceholderData } = useQuery({
-    queryKey: qk.entrevistas.list(params),
-    queryFn: () => fetchEntrevistas(params),
+    ...listado({ tag: tag || undefined, page }),
     placeholderData: keepPreviousData,
   });
-
-  const { data: tagsData, isPending: tagsPending } = useQuery({
-    queryKey: qk.tags(),
-    queryFn: () => fetchTags(),
-    staleTime: 30 * 60 * 1000,
-  });
-  // Filtros y listado aparecen juntos: si los filtros llegan después, empujan la lista.
-  const loading = isPending || tagsPending;
-  const tags = loading ? [] : (tagsData?.results ?? []);
+  // Solo se ofrecen etiquetas que llevan a alguna entrevista.
+  const { data: todas } = useQuery(listado({ tag: undefined, page: 1 }));
+  const temas = contarTemas(todas?.results ?? []).map(({ nombre }) => ({ id: nombre, nombre }));
 
   const updateParams = (next) => {
     const params = new URLSearchParams(searchParams);
@@ -41,6 +36,8 @@ function InterviewPage() {
     });
     setSearchParams(params);
   };
+
+  const [portada, ...resto] = data?.results ?? [];
 
   return (
     <>
@@ -57,21 +54,30 @@ function InterviewPage() {
         }}
       />
 
-      <section className="wrap py-16">
-        <SectionHead as="h1" kicker="Entrevistas" title="Voces de la escena" />
-        <TagFilterRow
-          tags={tags}
-          activeTag={tag}
-          onSelect={(nextTag) => updateParams({ tag: nextTag, page: null })}
-        />
+      <div className="wrap flex flex-wrap items-baseline justify-between gap-x-10 gap-y-4 pb-6 pt-10 min-[641px]:pt-14">
+        <h1 className="m-0! text-[clamp(1.75rem,3vw,2.75rem)]">Voces de la escena</h1>
+        <p className="m-0! max-w-[60ch] text-text-soft">
+          Conversaciones con quienes hacen, tocan y empujan el techno en Chile y afuera.
+        </p>
+      </div>
 
-        {loading ? (
-          <InterviewGridSkeleton />
-        ) : isError ? (
+      {(temas.length > 1 || tag) && (
+        <div className="wrap">
+          <TagFilterRow tags={temas} activeTag={tag} onSelect={(nextTag) => updateParams({ tag: nextTag, page: null })} />
+        </div>
+      )}
+
+      {isPending ? (
+        <InterviewPageSkeleton />
+      ) : isError ? (
+        <div className="wrap pb-16">
           <ErrorState description="No se pudieron cargar las entrevistas." />
-        ) : data.results.length ? (
-          <div aria-busy={isPlaceholderData}>
-            <InterviewGrid entrevistas={data.results} />
+        </div>
+      ) : portada ? (
+        <div aria-busy={isPlaceholderData} className="pb-16">
+          <InterviewLead entrevista={portada} />
+          <div className="wrap pt-2 min-[561px]:pt-4">
+            <InterviewWall entrevistas={resto} />
             <PaginationControls
               page={page}
               hasPrevious={Boolean(data.previous)}
@@ -80,10 +86,12 @@ function InterviewPage() {
               onNext={() => updateParams({ page: page + 1 })}
             />
           </div>
-        ) : (
+        </div>
+      ) : (
+        <div className="wrap pb-16">
           <EmptyState description={tag ? `No hay entrevistas con la etiqueta "${tag}".` : "Todavía no hay entrevistas publicadas."} />
-        )}
-      </section>
+        </div>
+      )}
     </>
   );
 }

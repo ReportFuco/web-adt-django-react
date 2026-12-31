@@ -288,6 +288,12 @@ markup exacto.
   `clip`): el avance se mediría contra él y no contra la pantalla.
 - **`ListenSection`**: videos ya incrustados en las notas + playlist de Spotify.
 - **`InterviewRail`**: retratos 4/5 en una fila que se desliza.
+- **`/entrevistas`** (`InterviewWall`): la más reciente a todo el ancho y el resto en un muro de anchos 7/5, 5/7 y 4/4/4.
+  Manda `cita_destacada` en letra de afiche; sin cita, el título ocupa su lugar. Sobre 55 letras baja de tamaño.
+- **`/eventos`** (`EventAgenda`): el próximo con su afiche y la cuenta regresiva, después los afiches agrupados por mes y
+  al final «Ya pasaron». Los afiches van completos y **sin texto encima**, porque ya traen el suyo.
+  Tampoco llevan `mov-afiche` ni `zoom`: acercar la imagen corta los nombres del cartel.
+- En ambas, los filtros muestran solo etiquetas que llevan a algún resultado.
 - **`Gallery mosaic`**: 7 fotos en 4x3 celdas (2x6 en teléfono).
 - **Eventos sin fechas próximas**: se muestran las últimas y una invitación a contacto.
 - **`news-row`** (listado de noticias): grilla `160px / 1fr / auto` (thumb, título+meta,

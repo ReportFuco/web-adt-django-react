@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { qk } from "../queries/keys";
+import { contarTemas } from "../utils/temas";
 import { getYoutubeId } from "../utils/youtube";
 import { queryClient } from "../lib/queryClient";
 import { fetchAnuncios, fetchEventos, fetchEntrevistas, fetchGaleria, fetchNoticias } from "../queries/fetchers";
@@ -9,19 +10,6 @@ const AD_LOCATIONS = {
   betweenEventsInterviews: "home_between_events_interviews",
   afterInterviews: "home_after_interviews",
 };
-
-// Etiquetas que no dicen de qué trata la nota.
-const GENERIC_TAGS = new Set(["noticias", "entrevistas", "adictos al techno"]);
-
-function countTopics(noticias) {
-  const totals = new Map();
-  for (const { tags } of noticias) {
-    for (const { nombre } of tags ?? []) {
-      if (!GENERIC_TAGS.has(nombre.toLowerCase())) totals.set(nombre, (totals.get(nombre) ?? 0) + 1);
-    }
-  }
-  return [...totals].map(([nombre, total]) => ({ nombre, total })).sort((a, b) => b.total - a.total);
-}
 
 /** Videos incrustados en noticias y entrevistas, del más nuevo al más antiguo y sin repetir. */
 function collectVideos(noticias, entrevistas) {
@@ -87,7 +75,7 @@ async function fetchHeroNews() {
     heroSupportItems,
     newsListItems,
     masLeidas,
-    temas: countTopics(allNoticiasRes.results),
+    temas: contarTemas(allNoticiasRes.results),
     noticias: allNoticiasRes.results,
   };
 }
