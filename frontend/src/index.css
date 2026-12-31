@@ -141,25 +141,6 @@ html {
   }
 }
 
-/* Logos de marca (Header/Footer): los assets están dibujados para fondo
-   oscuro (relleno claro, contorno oscuro); en tema claro se invierten
-   para seguir siendo legibles sobre fondo blanco. */
-.brand-logo {
-  filter: none;
-}
-
-:root[data-theme="light"] .brand-logo {
-  filter: invert(1);
-}
-
-.brand-mark {
-  filter: brightness(0) invert(1);
-}
-
-:root[data-theme="light"] .brand-mark {
-  filter: brightness(0);
-}
-
 body {
   background: var(--adt-bg);
   font-family: var(--adt-font-body);

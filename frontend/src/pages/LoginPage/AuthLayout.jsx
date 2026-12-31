@@ -1,6 +1,6 @@
 import PropTypes from "prop-types";
 import backgroundImage from "../../assets/fondo-web.jpg";
-import LinkGlyph from "../../components/ui/LinkGlyph";
+import Logo from "../../components/ui/Logo";
 
 /** Layout compartido de las páginas de auth (PLAN.md Fase 5). */
 function AuthLayout({ title, children, footer }) {
@@ -12,7 +12,7 @@ function AuthLayout({ title, children, footer }) {
       <div className="absolute inset-0 bg-black/80" />
       <div className="relative z-10 w-full max-w-md border border-line bg-surface/95 p-8 text-text backdrop-blur-lg">
         <div className="mb-8 flex flex-col items-center gap-3 text-center">
-          <LinkGlyph size={28} className="text-signal" />
+          <Logo framed className="h-16 w-auto" />
           <h1 className="text-2xl">{title}</h1>
         </div>
         {children}

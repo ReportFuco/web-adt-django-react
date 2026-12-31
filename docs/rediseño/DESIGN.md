@@ -214,6 +214,9 @@ line-height: 0.99;
 - **Íconos:** trazo (`stroke`), `stroke-width: 2`, `stroke-linecap: round`,
   `currentColor`, viewBox `0 0 24 24`. Librería disponible en el repo:
   `lucide-react` (preferir) — ya es dependencia.
+- **Logo ADT:** componente `<Logo/>` (`components/ui/Logo.jsx`), en `currentColor`
+  para ambos temas. `framed` = versión completa (marco y ®) para footer, acceso y
+  carga; sin marco para el header y tamaños chicos. Maestros en `docs/assets/logo/`.
 - **Motivo eslabón/cadena** (§1.5): dos `rect` redondeados
   `<rect x=3 y=7 w=8 h=10 rx=4/><rect x=13 y=7 w=8 h=10 rx=4/>`.
   Se usa en: wordmark, `hero-overline`, ítems del ticker, placeholder de `.media`.
@@ -248,10 +251,11 @@ markup exacto.
   ("Ver todas →") a la derecha con borde inferior que vira a `signal` en hover.
 
 ### 9.4 Header + Nav + Ticker (§ layout)
-- **Header** sticky, `border-bottom`. Wordmark con `LinkGlyph` + "ADICTOS AL
-  TECHNO" (compacto "ADT" en ≤420px). `primary-nav` con subrayado `signal`
-  animado y `aria-current`. `header-socials` monocromos dentro de `nav` con
-  nombre accesible. Botones ícono de 44px:
+- **Header** sticky, `border-bottom`, alto constante (72px; 64px en ≤860px).
+  Símbolo `<Logo/>` + "ADICTOS AL TECHNO" en dos líneas (solo símbolo en <360px).
+  `primary-nav` en celdas de alto completo separadas por líneas, como los bloques
+  del logo; la activa es un bloque sólido invertido, con `aria-current`.
+  `header-socials` monocromos desde 1241px, con nombre accesible. Celdas ícono:
   buscar, **theme-toggle** (¡vive en el header, no flotante!), y `nav-toggle`
   (≤860px).
 - **Ticker-strip** bajo el header: lista en loop horizontal (duplicada para loop
