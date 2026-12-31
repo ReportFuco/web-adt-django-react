@@ -172,7 +172,7 @@ line-height: 0.99;
 | `--adt-dur-fast` | `180ms` | Hover, foco, subrayados |
 | `--adt-dur-med` | `400ms` | Cambio de tema, fades de entrada |
 
-- Entradas del hero: `heroFadeUp` (16px + fade) con delays escalonados 120–370ms.
+- Entradas y movimiento al bajar: ligados al scroll, ver §9.6 y §9.9.
 - Ticker: `translateX(-50%)` en loop de 26s; pausable y pausado si
   `prefers-reduced-motion`.
 - **Siempre** envolver animación en el guard de `prefers-reduced-motion: reduce`
@@ -318,7 +318,26 @@ markup exacto.
 
 ### 9.8 Footer
 - `footer-top`: lockup + descriptor + 3 columnas de links; `footer-bottom` con
-  copyright + socials monocromos (hover `signal`).
+  copyright + socials monocromos (hover `signal`) + «Hecha por Newenworks».
+
+### 9.9 Llevar el estilo de la portada a otras páginas
+Criterio aprobado por Pancho: que se parezca a su Instagram (`@adictosaltechno`), sin alejarse del diseño que ya
+le gusta ni quitar elementos sin preguntarle.
+
+- **Afiche antes que tarjeta:** foto 4/5, etiqueta negra con el dato (fecha, tipo) y `.titulo-afiche` en blanco sobre
+  la foto. De a dos en teléfono, cuatro en escritorio. Se reutiliza `PosterCard`; no crear otra versión.
+- **Entrada fuerte:** una pieza grande primero y el resto en grilla (`NewsMosaic`), no veinte tarjetas iguales.
+- **Fotos sin marco:** sin borde ni sombra, separación de 8px en teléfono y 16px desde 561px.
+- **Más contenido, menos aire:** secciones `py-14`, `py-20` desde 641px, con bandas `bg` y `bg-soft` alternadas.
+- **Solo contenido real:** si falta un dato, la pieza se omite; nunca texto de relleno.
+- **Header:** transparente solo si la página abre con una foto a todo el ancho (`data-hero-bajo-header`).
+- **Filas deslizables:** scroll nativo con `snap`, nunca gestos en JavaScript.
+- **Movimiento:** `SectionHead` y `PosterCard` ya lo traen. En piezas nuevas se usa `mov-titulo` o `mov-afiche`. Una
+  sola pieza protagonista por página (en la portada es `TopicRail`).
+- **Carga:** no pedir dos veces la misma lista (usar `qk`), y reservar el alto para que nada se corra.
+
+Referencias revisadas para la portada: Mixmag, Beatportal, Electronic Beats, HÖR Berlin, Boiler Room, NTS, Groove,
+Vicious Magazine y Beatburguer. Para el header, moreamor.cl.
 
 ---
 

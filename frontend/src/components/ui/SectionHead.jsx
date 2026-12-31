@@ -11,9 +11,9 @@ import Kicker from "./Kicker";
 function SectionHead({ kicker, title, headingId, linkTo, linkLabel, className }) {
   return (
     <div className={cn("mb-8 flex flex-wrap items-end justify-between gap-6", className)}>
-      <div>
+      <div className="mov-titulo">
         <Kicker>{kicker}</Kicker>
-        <h2 id={headingId} className="mov-titulo text-[clamp(1.75rem,3vw,2.75rem)]">
+        <h2 id={headingId} className="text-[clamp(1.75rem,3vw,2.75rem)]">
           {title}
         </h2>
       </div>
