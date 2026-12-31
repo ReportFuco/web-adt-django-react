@@ -333,6 +333,135 @@ body::selection {
   }
 }
 
+/* Movimiento de la portada ligado al scroll (DESIGN §9.6). Sin soporte o con
+   movimiento reducido todo queda quieto y visible. La `view-timeline` va en el
+   enlace y no en `Media`, que por su `overflow: hidden` se mediría a sí misma. */
+.franja-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem 2rem;
+  padding-inline: 1rem;
+}
+
+.franja-copia {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .franja-temas {
+    --recorrido: 90vw;
+    overflow-x: clip;
+    view-timeline: --franja;
+  }
+
+  /* Con teclado la franja se queda quieta y completa, para no enfocar algo fuera de pantalla. */
+  .franja-temas:not(:has(:focus-visible)) {
+    & .franja-copia {
+      display: list-item;
+    }
+
+    & .franja-fila {
+      display: flex;
+      flex-wrap: nowrap;
+      width: max-content;
+      transform: translateX(calc(var(--avance, 0) * -1 * var(--recorrido)));
+    }
+
+    & .franja-fila-inversa {
+      margin-top: 1rem;
+      transform: translateX(calc((var(--avance, 0) - 1) * var(--recorrido)));
+    }
+  }
+
+  @media (min-width: 641px) {
+    .franja-temas {
+      --recorrido: 45vw;
+    }
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .franja-temas:not(:has(:focus-visible)) .franja-fila {
+      animation: adt-franja linear both;
+      animation-timeline: --franja;
+    }
+
+    .franja-temas:not(:has(:focus-visible)) .franja-fila-inversa {
+      animation-direction: reverse;
+    }
+
+    .mov-titulo {
+      animation: adt-entra-lado linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 220%;
+    }
+
+    .mov-afiche {
+      view-timeline: --afiche;
+      animation: adt-sube linear both;
+      animation-timeline: --afiche;
+      animation-range: entry 0% entry 55%;
+    }
+
+    .mov-afiche img {
+      animation: adt-foto-lenta linear both;
+      animation-timeline: --afiche;
+    }
+
+    /* La foto del hero avanza más lento que su texto al deslizar. */
+    .hero-slide {
+      overflow: clip;
+      view-timeline: --historia inline;
+    }
+
+    .hero-foto {
+      animation: adt-foto-hero linear both;
+      animation-timeline: --historia;
+    }
+  }
+}
+
+@keyframes adt-franja {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-1 * var(--recorrido)));
+  }
+}
+
+@keyframes adt-entra-lado {
+  from {
+    opacity: 0;
+    transform: translateX(-3rem);
+  }
+}
+
+@keyframes adt-sube {
+  from {
+    opacity: 0;
+    transform: translateY(3rem);
+  }
+}
+
+@keyframes adt-foto-lenta {
+  from {
+    transform: translateY(-5%) scale(1.12);
+  }
+  to {
+    transform: translateY(5%) scale(1.12);
+  }
+}
+
+@keyframes adt-foto-hero {
+  from {
+    transform: translateX(-30%);
+  }
+  to {
+    transform: translateX(30%);
+  }
+}
+
 /* Estilos de contenido rico (TinyMCE) — DESIGN §7/§11.2, usados por
    .rich-content en las páginas de detalle. Texto/URLs largos sin espacios
    dentro del contenido editorial pueden ensanchar el documento en mobile;

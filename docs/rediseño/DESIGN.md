@@ -274,7 +274,7 @@ markup exacto.
   abajo, texto alineado al contenedor, `hero-overline` con eslabón. Debe caber
   en el primer viewport.
 - `hero-support`: fila bajo la foto (4 col; 2 en tablet) con 4 ítems "También en portada"
-  (thumb 1:1 + título + tag). Un solo hero por página (reemplaza el carrusel).
+  (thumb 1:1 + título + tag). Un solo hero por página. Las historias se deslizan con el dedo (scroll nativo).
 
 ### 9.6 Módulos de contenido
 - **Orden del home:** hero, noticias, temas, música, eventos, entrevistas, galería,
@@ -282,7 +282,10 @@ markup exacto.
 - **`NewsMosaic`**: noticia grande + "Lo más leído" (por `vistas`) + 6 tarjetas.
 - **`PosterCard`**: afiche 4/5 como en Instagram, con etiqueta negra y título
   angosto (`.titulo-afiche`, Archivo al 62%). Lo usan noticias y eventos del home.
-- **`TopicRail`**: etiquetas de las noticias en letra grande, con su total.
+- **`TopicRail`**: etiquetas de las noticias en letra grande, con su total. Dos filas que se cruzan según el scroll.
+- **Movimiento ligado al scroll** (`index.css`): títulos de sección (`mov-titulo`), afiches (`mov-afiche`) y foto del
+  hero. Solo `transform` y `opacity`, y nada con movimiento reducido. Ningún ancestro puede llevar `overflow: hidden` (usar
+  `clip`): el avance se mediría contra él y no contra la pantalla.
 - **`ListenSection`**: videos ya incrustados en las notas + playlist de Spotify.
 - **`InterviewRail`**: retratos 4/5 en una fila que se desliza.
 - **`Gallery mosaic`**: 7 fotos en 4x3 celdas (2x6 en teléfono).

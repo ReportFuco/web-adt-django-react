@@ -16,7 +16,7 @@ function NewsMosaic({ noticias, masLeidas }) {
 
   return (
     <div className="grid gap-x-8 gap-y-4 min-[1001px]:grid-cols-[1fr_320px]">
-      <Link to={hrefOf(principal)} className="group relative block overflow-hidden">
+      <Link to={hrefOf(principal)} className="mov-afiche group relative block overflow-hidden">
         <Media
           ratio="169"
           src={principal.imagen}

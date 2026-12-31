@@ -28,9 +28,7 @@ function HeroSlide({ noticia, active, primed }) {
   return (
     <article
       aria-hidden={!active}
-      className={`absolute inset-0 transition-opacity duration-500 ease-[var(--adt-ease-standard)] ${
-        active ? "z-[1] opacity-100" : "pointer-events-none opacity-0"
-      }`}
+      className="hero-slide relative h-full w-full shrink-0 snap-start snap-always"
     >
       {noticia.imagen && primed && (
         <img
@@ -39,7 +37,8 @@ function HeroSlide({ noticia, active, primed }) {
           loading="eager"
           fetchPriority={active ? "high" : "low"}
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover"
+          draggable={false}
+          className="hero-foto absolute inset-0 h-full w-full object-cover"
         />
       )}
       <div className="relative z-[2] flex h-full flex-col justify-end bg-gradient-to-t from-black/90 via-black/55 to-transparent">
@@ -84,9 +83,11 @@ HeroSlide.propTypes = {
  * Historia principal del home (DESIGN.md §9.5): carrusel de fotos a todo el
  * ancho, por debajo del header (`data-hero-bajo-header`, ver index.css) +
  * velo + overline/título/bajada/CTA sobre la foto. Con una sola historia se
- * comporta como el hero estático original (sin controles ni autoplay). Cada
- * foto solo se monta en el DOM cuando le toca ser la actual o la siguiente
- * (`primed`), para no descargar de entrada todas las fotos del carrusel.
+ * comporta como el hero estático original (sin controles ni autoplay). Las
+ * historias van en una pista con scroll nativo, así se deslizan con el dedo; la
+ * historia actual sale de la posición de esa pista. Cada foto solo se monta en
+ * el DOM cuando le toca ser la actual o una vecina (`primed`), para no
+ * descargar de entrada todas las fotos del carrusel.
  */
 function Hero({ slides }) {
   const count = slides?.length ?? 0;
@@ -94,6 +95,7 @@ function Hero({ slides }) {
   const [primed, setPrimed] = useState(() => new Set(count ? [0, 1 % count] : []));
   const [paused, setPaused] = useState(false);
   const reducedMotionRef = useRef(false);
+  const trackRef = useRef(null);
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return undefined;
@@ -108,17 +110,14 @@ function Hero({ slides }) {
 
   useEffect(() => {
     setIndex(0);
+    trackRef.current?.scrollTo({ left: 0, behavior: "instant" });
     setPrimed(new Set(count ? [0, 1 % count] : []));
   }, [count]);
 
   useEffect(() => {
     setPrimed((prev) => {
-      const next = (index + 1) % count;
-      if (prev.has(index) && prev.has(next)) return prev;
-      const merged = new Set(prev);
-      merged.add(index);
-      merged.add(next);
-      return merged;
+      const needed = [index, (index + 1) % count, Math.max(index - 1, 0)];
+      return needed.every((i) => prev.has(i)) ? prev : new Set([...prev, ...needed]);
     });
   }, [index, count]);
 
@@ -127,14 +126,25 @@ function Hero({ slides }) {
     if (typeof document !== "undefined" && document.hidden) return undefined;
 
     const id = window.setInterval(() => {
-      setIndex((current) => (current + 1) % count);
+      const track = trackRef.current;
+      track?.scrollTo({ left: ((index + 1) % count) * track.clientWidth, behavior: "smooth" });
     }, AUTOPLAY_MS);
     return () => window.clearInterval(id);
   }, [count, paused, index]);
 
   if (!count) return null;
 
-  const goTo = (next) => setIndex(((next % count) + count) % count);
+  const goTo = (next) => {
+    const track = trackRef.current;
+    track.scrollTo({
+      left: (((next % count) + count) % count) * track.clientWidth,
+      behavior: reducedMotionRef.current ? "instant" : "smooth",
+    });
+  };
+  const onTrackScroll = ({ currentTarget: track }) => {
+    const current = Math.round(track.scrollLeft / track.clientWidth);
+    setIndex(Math.min(Math.max(current, 0), count - 1));
+  };
 
   return (
     <div
@@ -147,12 +157,21 @@ function Hero({ slides }) {
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
       }}
+      onTouchStart={() => setPaused(true)}
+      onTouchEnd={() => setPaused(false)}
+      onTouchCancel={() => setPaused(false)}
       data-hero-bajo-header=""
       className="relative h-[clamp(560px,80svh,680px)] overflow-hidden bg-black sm:h-[clamp(600px,calc(100svh-90px),860px)]"
     >
-      {slides.map((noticia, i) => (
-        <HeroSlide key={noticia.id} noticia={noticia} active={i === index} primed={primed.has(i)} />
-      ))}
+      <div
+        ref={trackRef}
+        onScroll={onTrackScroll}
+        className="flex h-full snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {slides.map((noticia, i) => (
+          <HeroSlide key={noticia.id} noticia={noticia} active={i === index} primed={primed.has(i)} />
+        ))}
+      </div>
 
       {/* Velo superior: el logo y el menú se leen sobre cualquier foto. */}
       <div

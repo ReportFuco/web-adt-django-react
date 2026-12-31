@@ -12,7 +12,7 @@ function PosterCard({ to, image, label, title, detail, onPrefetch }) {
       to={to}
       onMouseEnter={onPrefetch}
       onFocus={onPrefetch}
-      className="group relative block overflow-hidden focus-visible:outline-offset-[-4px]!"
+      className="mov-afiche group relative block overflow-hidden focus-visible:outline-offset-[-4px]!"
     >
       <Media ratio="45" src={image} alt="" zoom />
       <span className="absolute inset-0 z-[1] flex flex-col items-center justify-end bg-gradient-to-t from-black via-black/55 via-40% to-transparent to-75% px-2.5 pb-4 text-center min-[561px]:px-4 min-[561px]:pb-6 text-on-photo">

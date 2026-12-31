@@ -22,7 +22,7 @@ function AppShell() {
         Saltar al contenido
       </a>
       <Header />
-      <div data-contenido="" className="overflow-x-hidden">
+      <div data-contenido="" className="overflow-x-hidden supports-[overflow:clip]:overflow-x-clip">
         <main id="main">
           <Outlet />
         </main>
