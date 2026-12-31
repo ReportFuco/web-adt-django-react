@@ -1,4 +1,5 @@
 import { lazy } from "react";
+import { recargarSiHayVersionNueva } from "./recargarVersion";
 import { routeProgress } from "./routeProgress";
 
 /**
@@ -16,6 +17,8 @@ export function lazyWithProgress(importer) {
         return mod;
       },
       (error) => {
+        // Mientras recarga, la promesa queda pendiente para no mostrar un error.
+        if (recargarSiHayVersionNueva()) return new Promise(() => {});
         routeProgress.fail();
         throw error;
       }
