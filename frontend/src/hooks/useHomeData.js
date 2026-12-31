@@ -68,7 +68,7 @@ async function fetchHeroNews() {
   const newsListItems = allNoticiasRes.results
     .filter((noticia) => !heroIds.has(noticia.id))
     .slice(0, 7);
-  const masLeidas = [...allNoticiasRes.results].sort((a, b) => b.vistas - a.vistas).slice(0, 5);
+  const masLeidas = [...allNoticiasRes.results].sort((a, b) => b.vistas - a.vistas).slice(0, 4);
 
   return {
     heroSlides: heroPool,

@@ -279,7 +279,8 @@ markup exacto.
 ### 9.6 Módulos de contenido
 - **Orden del home:** hero, noticias, temas, música, eventos, entrevistas, galería,
   comunidad y contacto. Bandas `bg` y `bg-soft` alternadas, sin huecos de 96px.
-- **`NewsMosaic`**: noticia grande + "Lo más leído" (por `vistas`) + 6 tarjetas.
+- **`NewsMosaic`**: noticia grande + "Lo más leído" + 6 tarjetas. Lo más leído son 4 notas (por `vistas`)
+  con foto y número: fila deslizable bajo 1001px, columna junto a la foto grande desde ahí. Sin líneas divisorias.
 - **`PosterCard`**: afiche 4/5 como en Instagram, con etiqueta negra y título
   angosto (`.titulo-afiche`, Archivo al 62%). Lo usan noticias y eventos del home.
 - **`TopicRail`**: etiquetas de las noticias en letra grande, con su total. Dos filas que se cruzan según el scroll.
