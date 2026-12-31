@@ -4,7 +4,7 @@ import Media from "../ui/Media";
 import Tag from "../ui/Tag";
 
 /**
- * Apoyo del hero (DESIGN.md §9.5): 4 ítems numerados "También en portada",
+ * Apoyo del hero (DESIGN.md §9.5): 4 ítems "También en portada",
  * en una fila bajo la foto.
  * Recibe historias ya resueltas (noticias/eventos/entrevistas destacados)
  * sin repetir la historia principal del Hero.
@@ -26,9 +26,6 @@ function HeroSupport({ items }) {
               index < 2 ? "flex" : "hidden"
             }`}
           >
-            <span className="font-display min-w-[1.4ch] shrink-0 text-2xl font-extrabold leading-none text-text-muted">
-              {String(index + 1).padStart(2, "0")}
-            </span>
             <Media ratio="11" src={item.imagen} alt="" className="w-12 shrink-0 rounded-adt sm:w-16" />
             <span className="min-w-0">
               <span className="block font-body text-[0.9375rem] font-semibold leading-snug group-hover:text-signal">

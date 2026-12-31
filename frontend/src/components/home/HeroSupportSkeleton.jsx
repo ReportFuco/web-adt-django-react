@@ -24,7 +24,6 @@ function HeroSupportSkeleton() {
               index < 2 ? "flex" : "hidden"
             }`}
           >
-            <Skeleton className="h-6 w-6 shrink-0" />
             <Skeleton className="aspect-square w-12 shrink-0 sm:w-16" />
             <div className="min-h-[106px] min-w-0 flex-1">
               <Skeleton className="mb-2 h-4 w-full" />

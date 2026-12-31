@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { qk } from "../queries/keys";
+import { getYoutubeId } from "../utils/youtube";
 import { fetchAnuncios, fetchEventos, fetchEntrevistas, fetchGaleria, fetchNoticias } from "../queries/fetchers";
 
 const AD_LOCATIONS = {
@@ -7,6 +8,45 @@ const AD_LOCATIONS = {
   betweenEventsInterviews: "home_between_events_interviews",
   afterInterviews: "home_after_interviews",
 };
+
+// Etiquetas que no dicen de qué trata la nota.
+const GENERIC_TAGS = new Set(["noticias", "entrevistas", "adictos al techno"]);
+
+function countTopics(noticias) {
+  const totals = new Map();
+  for (const { tags } of noticias) {
+    for (const { nombre } of tags ?? []) {
+      if (!GENERIC_TAGS.has(nombre.toLowerCase())) totals.set(nombre, (totals.get(nombre) ?? 0) + 1);
+    }
+  }
+  return [...totals].map(([nombre, total]) => ({ nombre, total })).sort((a, b) => b.total - a.total);
+}
+
+/** Videos incrustados en noticias y entrevistas, del más nuevo al más antiguo y sin repetir. */
+function collectVideos(noticias, entrevistas) {
+  const candidates = [
+    ...noticias.map((n) => ({ ...n, href: `/noticias/${n.id}/${n.slug}` })),
+    ...entrevistas.map((e) => ({ ...e, titulo: e.artista, href: `/entrevistas/${e.slug}` })),
+  ].sort((a, b) => new Date(b.fecha_publicacion) - new Date(a.fecha_publicacion));
+
+  const seen = new Set();
+  return candidates.flatMap(({ contenido, titulo, href }) => {
+    const youtubeId = getYoutubeId(contenido);
+    if (!youtubeId || seen.has(youtubeId)) return [];
+    seen.add(youtubeId);
+    return [{ youtubeId, titulo, href }];
+  });
+}
+
+/** Hasta dos fotos por nota, para que el mosaico no sea de un solo evento. */
+function pickVariedPhotos(fotos) {
+  const perContent = new Map();
+  return fotos.filter(({ tipo, contenido_id: id }) => {
+    const key = `${tipo}-${id}`;
+    perContent.set(key, (perContent.get(key) ?? 0) + 1);
+    return perContent.get(key) <= 2;
+  });
+}
 
 const toGroup = ({ isLoading, data, error }) => ({
   loading: isLoading,
@@ -37,9 +77,17 @@ async function fetchHeroNews() {
   const heroIds = new Set(heroPool.map((noticia) => noticia.id));
   const newsListItems = allNoticiasRes.results
     .filter((noticia) => !heroIds.has(noticia.id))
-    .slice(0, 4);
+    .slice(0, 7);
+  const masLeidas = [...allNoticiasRes.results].sort((a, b) => b.vistas - a.vistas).slice(0, 5);
 
-  return { heroSlides: heroPool, heroSupportItems, newsListItems };
+  return {
+    heroSlides: heroPool,
+    heroSupportItems,
+    newsListItems,
+    masLeidas,
+    temas: countTopics(allNoticiasRes.results),
+    noticias: allNoticiasRes.results,
+  };
 }
 
 async function fetchHomeAds() {
@@ -73,23 +121,34 @@ function useHomeData() {
     select: (data) => data.results,
   });
 
+  // Sin fechas próximas, el home muestra las últimas que hubo.
+  const pastEventsQuery = useQuery({
+    queryKey: qk.eventos.list(),
+    queryFn: () => fetchEventos(),
+    select: (data) => data.results.slice(0, 4),
+  });
+
   const interviewsQuery = useQuery({
     queryKey: qk.entrevistas.list(),
     queryFn: () => fetchEntrevistas(),
-    select: (data) => data.results.slice(0, 3),
+    select: (data) => data.results,
   });
 
   const galleryQuery = useQuery({
-    queryKey: qk.galeria({ limit: 6 }),
-    queryFn: () => fetchGaleria({ limit: 6 }),
-    select: (data) => data.results,
+    queryKey: qk.galeria({ limit: 24 }),
+    queryFn: () => fetchGaleria({ limit: 24 }),
+    select: (data) => pickVariedPhotos(data.results),
   });
 
   const adsQuery = useQuery({ queryKey: qk.home.ads(), queryFn: fetchHomeAds });
 
+  const videos = collectVideos(heroNewsQuery.data?.noticias ?? [], interviewsQuery.data ?? []);
+
   return {
+    videos,
     heroNews: toGroup(heroNewsQuery),
     events: toGroup(eventsQuery),
+    pastEvents: toGroup(pastEventsQuery),
     interviews: toGroup(interviewsQuery),
     gallery: toGroup(galleryQuery),
     ads: toGroup(adsQuery),

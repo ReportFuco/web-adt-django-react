@@ -273,11 +273,21 @@ markup exacto.
 - `hero-lead`: foto a todo el ancho por debajo del header, `scrim` arriba y
   abajo, texto alineado al contenedor, `hero-overline` con eslabón. Debe caber
   en el primer viewport.
-- `hero-support`: fila bajo la foto (4 col; 2 en tablet) con 4 ítems numerados (01–04) "También en portada"
+- `hero-support`: fila bajo la foto (4 col; 2 en tablet) con 4 ítems "También en portada"
   (thumb 1:1 + título + tag). Un solo hero por página (reemplaza el carrusel).
 
 ### 9.6 Módulos de contenido
-- **`news-row`** (Últimas noticias): grilla `160px / 1fr / auto` (thumb, título+meta,
+- **Orden del home:** hero, noticias, temas, música, eventos, entrevistas, galería,
+  comunidad y contacto. Bandas `bg` y `bg-soft` alternadas, sin huecos de 96px.
+- **`NewsMosaic`**: noticia grande + "Lo más leído" (por `vistas`) + 6 tarjetas.
+- **`PosterCard`**: afiche 4/5 como en Instagram, con etiqueta negra y título
+  angosto (`.titulo-afiche`, Archivo al 62%). Lo usan noticias y eventos del home.
+- **`TopicRail`**: etiquetas de las noticias en letra grande, con su total.
+- **`ListenSection`**: videos ya incrustados en las notas + playlist de Spotify.
+- **`InterviewRail`**: retratos 4/5 en una fila que se desliza.
+- **`Gallery mosaic`**: 7 fotos en 4x3 celdas (2x6 en teléfono).
+- **Eventos sin fechas próximas**: se muestran las últimas y una invitación a contacto.
+- **`news-row`** (listado de noticias): grilla `160px / 1fr / auto` (thumb, título+meta,
   flecha). Colapsa a `96px / 1fr` ≤720px.
 - **`event-card`** (Próximos eventos): tarjeta vertical, media 1:1, fecha
   dominante en `signal`, título, venue al pie. Grilla de 4 → 2 → 1.
